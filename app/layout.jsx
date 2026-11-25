@@ -1,5 +1,6 @@
 import { Inter, Bebas_Neue } from "next/font/google";
 import Script from "next/script";
+import { gaConfigScript } from "@/lib/diagnostico/analytics-snippet";
 import "./globals.css";
 
 const inter = Inter({
@@ -109,12 +110,7 @@ export default function RootLayout({ children }) {
           id="google-analytics"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-3NYKM6Q9VQ');
-          `,
+            __html: gaConfigScript('G-3NYKM6Q9VQ'),
           }}
         />
         {children}

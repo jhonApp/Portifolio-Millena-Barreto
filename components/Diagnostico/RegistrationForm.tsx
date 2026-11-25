@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CONSENT_TEXT, PRIVACY_PATH } from "@/lib/diagnostico/consent";
 import { maskWhatsapp } from "@/lib/diagnostico/phone";
 import { customerFormSchema } from "@/lib/diagnostico/schemas/customer";
+import { TESTER_PARAM, testerParamFromSearch } from "@/lib/diagnostico/tester-param";
 
 type FieldName = "fullName" | "email" | "whatsapp" | "deliveryPreference" | "consent";
 type Errors = Partial<Record<FieldName, string>>;
@@ -20,6 +21,7 @@ type Values = {
 
 const FIELD_ORDER: FieldName[] = ["fullName", "email", "whatsapp", "deliveryPreference", "consent"];
 const NEXT_PATH = "/diagnostico-estilo/perguntas";
+const ENTRY_PATH = "/diagnostico-estilo";
 const VALIDATION_KEY = "00000000-0000-4000-8000-000000000000";
 
 const MESSAGE_NETWORK = "Não conseguimos enviar seus dados. Tente novamente.";
@@ -102,13 +104,24 @@ export default function RegistrationForm() {
     idempotencyKey.current ??= crypto.randomUUID();
     setSubmitting(true);
     try {
+      // The tester link parameter is read from the address only now, at submit time. It is never kept
+      // in a cookie, in browser storage or in the page.
+      const testerParam = testerParamFromSearch(window.location.search);
       const response = await fetch("/api/diagnostico/attempts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, idempotencyKey: idempotencyKey.current }),
+        body: JSON.stringify({
+          ...values,
+          idempotencyKey: idempotencyKey.current,
+          ...(testerParam ? { [TESTER_PARAM]: testerParam } : {}),
+        }),
       });
       if (response.ok) {
-        router.push(NEXT_PATH);
+        // A tester link leaves with a full page load: Analytics then reads a clean referrer (see
+        // analytics-snippet.ts), while a client-side move would report the address that carries the
+        // secret. A normal registration keeps the client-side move.
+        if (testerParam) window.location.assign(NEXT_PATH);
+        else router.push(NEXT_PATH);
         return;
       }
       if (response.status === 429) {
@@ -141,7 +154,9 @@ export default function RegistrationForm() {
     ) : null;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+    // The explicit action keeps Analytics from reporting the page address (which may carry the tester
+    // link parameter) as the form destination.
+    <form onSubmit={handleSubmit} action={ENTRY_PATH} noValidate className="flex flex-col gap-6">
       <div>
         <label htmlFor="field-fullName" className="mb-2 block text-sm font-medium text-primary">
           Nome completo
