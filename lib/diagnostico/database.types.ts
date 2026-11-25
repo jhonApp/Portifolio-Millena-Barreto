@@ -281,14 +281,14 @@ isOneToOne: false
                   ]
                 },"purchase_attempts": {
                   Row: {
-                    "created_at": string,"customer_id": string,"delivery_preference": string,"expires_at": string,"id": string,"idempotency_key": string | null,"ip_hash": string | null,"updated_at": string
+                    "created_at": string,"customer_id": string,"delivery_preference": string,"expires_at": string,"id": string,"idempotency_key": string | null,"ip_hash": string | null,"is_test": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"customer_id": string,"delivery_preference": string,"expires_at"?: string,"id"?: string,"idempotency_key"?: string | null,"ip_hash"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"customer_id": string,"delivery_preference": string,"expires_at"?: string,"id"?: string,"idempotency_key"?: string | null,"ip_hash"?: string | null,"is_test"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"customer_id"?: string,"delivery_preference"?: string,"expires_at"?: string,"id"?: string,"idempotency_key"?: string | null,"ip_hash"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"customer_id"?: string,"delivery_preference"?: string,"expires_at"?: string,"id"?: string,"idempotency_key"?: string | null,"ip_hash"?: string | null,"is_test"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -405,6 +405,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tester_access_checks": {
+                  Row: {
+                    "attempt_id": string | null,"checked_at": string,"id": string,"result": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_id"?: string | null,"checked_at"?: string,"id"?: string,"result": string
+                  }
+                  Update: {
+                    "attempt_id"?: string | null,"checked_at"?: string,"id"?: string,"result"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tester_access_checks_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "attempt_version_outcomes"
+      referencedColumns: ["attempt_id"]
+    },{
+      foreignKeyName: "tester_access_checks_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "purchase_attempts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"webhook_events": {
                   Row: {
                     "event_id": string,"event_type": string,"id": string,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string
@@ -461,7 +487,7 @@ isOneToOne: false
 { Args: { "p_token_hash": string }; Returns: Json
                            },
 "create_purchase_attempt":
-{ Args: { "p_consent_text": string,"p_consent_version": string,"p_email": string,"p_idempotency_key": string,"p_ip_hash": string,"p_name": string,"p_preference": string,"p_whatsapp": string }; Returns: string
+{ Args: { "p_check_result"?: string,"p_consent_text": string,"p_consent_version": string,"p_email": string,"p_idempotency_key": string,"p_ip_hash": string,"p_is_test"?: boolean,"p_name": string,"p_preference": string,"p_whatsapp": string }; Returns: string
                            },
 "erase_customer":
 { Args: { "p_customer": string }; Returns: Json
@@ -483,6 +509,9 @@ isOneToOne: false
                            },
 "publish_questionnaire_version":
 { Args: { "p_version": string }; Returns: undefined
+                           },
+"purge_tester_checks":
+{ Args: { "p_limit": number }; Returns: number
                            },
 "purge_unpaid_attempts":
 { Args: { "p_limit": number }; Returns: number

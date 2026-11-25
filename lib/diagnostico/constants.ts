@@ -43,7 +43,7 @@ export const DELETION_REQUESTS_PER_EMAIL_PER_HOUR = 3;
 export const DELETION_REQUESTS_PER_IP_PER_HOUR = 10;
 export const DELETION_CONFIRMS_PER_IP_PER_HOUR = 20;
 // The daily job stops each step at these sizes so a run stays inside the 60 s limit.
-export const RETENTION_BATCH = { requests: 20, notices: 20, attempts: 100, customers: 50 } as const;
+export const RETENTION_BATCH = { requests: 20, notices: 20, attempts: 100, customers: 50, testerChecks: 500 } as const;
 // Expired and never confirmed deletion requests keep an e-mail address: they are removed after this long.
 export const STALE_DELETION_REQUEST_DAYS = 7;
 
@@ -79,3 +79,21 @@ export type FailureReason = (typeof FAILURE_REASONS)[number];
 
 // Price of the diagnosis in cents (R$ 9,90). The server is the only source of this value.
 export const PRICE_CENTS = 990;
+
+// RF-01 (tester access link): the possible results of one check of the test parameter.
+export const TESTER_CHECK_RESULTS = [
+  "accepted",
+  "wrong_secret",
+  "email_not_allowed",
+  "not_configured",
+  "limited",
+] as const;
+export type TesterCheckResult = (typeof TESTER_CHECK_RESULTS)[number];
+
+export const TESTER_ACCESS = {
+  SECRET_MIN_LENGTH: 32,
+  PARAM_MAX_LENGTH: 256,
+  RATE_LIMIT_WINDOW_SECONDS: 60 * 60,
+  RATE_LIMIT_MAX: 10,
+  CHECK_RETENTION_DAYS: 30,
+} as const;
