@@ -20,6 +20,7 @@ export type RetentionReport = {
   unpaidAttemptsPurged: number;
   paidCustomersErased: number;
   requestsCleaned: number;
+  testerChecksPurged: number;
 };
 
 /**
@@ -40,6 +41,7 @@ export async function runRetention(
     unpaidAttemptsPurged: 0,
     paidCustomersErased: 0,
     requestsCleaned: 0,
+    testerChecksPurged: 0,
   };
 
   for (const id of await pendingDeletionRequestIds(db, RETENTION_BATCH.requests)) {
@@ -77,6 +79,11 @@ export async function runRetention(
     .select("id");
   if (cleanError) throw new Error(`stale deletion requests could not be removed: ${cleanError.message}`);
   report.requestsCleaned = cleaned?.length ?? 0;
+
+  // RF-01: records of the tester access checks are kept for 30 days and hold no personal data.
+  const { data: testerPurged, error: testerError } = await db.rpc("purge_tester_checks", { p_limit: RETENTION_BATCH.testerChecks });
+  if (testerError) throw new Error(`purge_tester_checks failed: ${testerError.message}`);
+  report.testerChecksPurged = testerPurged ?? 0;
 
   return report;
 }
