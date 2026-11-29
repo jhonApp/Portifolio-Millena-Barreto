@@ -1,5 +1,98 @@
 # Evaluation: RF-01 Tester Access Link and Allowed E-mails
 
+## Cycle 3 of 4: failed evaluation
+Date: 2026-11-29
+Commit evaluated: 0715a7a, branch feat/result-consultancy-cta, base 13420c5 (the RF-01 diff taken from 8ac69b1^). The code is the same as in cycle 2 (nothing but docs and the harness differ). The shared checkout changed branch under the run (the main working tree moved from `chore/autonomous-dev-harness` to `master` while the checks were starting), so the run was made in a separate git worktree of this commit with `.env.local` copied and `node_modules` linked; the two output files were written there.
+Judging: model-assisted (two gates fired; the feature is medium), criteria carried from cycle 2 because code and tests are unchanged
+Overrides: approved `security` and `schema` (owner, 2026-11-28); owner accepted request-line logs as the residual risk; owner chose to re-run the same code at an idle time; no test or config changed
+
+### Deterministic checks
+| Check | Result | Evidence |
+|---|---|---|
+| Full suite (lint, typecheck, tests) | fail | `tsc --noEmit` exit 0; `next lint` exit 0 (6 warnings in files RF-01 did not touch); unit 58 files, 419/419; integration, one fresh full run: 3 failed, 471 passed of 474 (46 of 47 files). The 3 failures are `Test timed out in 30000ms` in `generation.test.ts` (PDF rendering: `results is not inserted before the PDF exists`, `the order score matches the scoring engine on the same answers`, `a missing template stops with MISSING_CONTENT ...`), outside RF-01. Run alone, `generation.test.ts` passes 25/25. Every RF-01 test file passed in the full run. The machine was not idle: CPU read 100% before and during the run from other processes (chrome, VS Code, Docker Desktop), which this session cannot stop |
+| Named tests exist and ran | pass | Same files as cycle 2; all tester-access files passed in the full run, no skip or deselect |
+| Test diff against the base | pass | Unchanged from cycle 2 (same commit) |
+| Architecture contracts | pass | No architecture-test configuration in the diff |
+| Component Overview | pass | Unchanged from cycle 2 (same commit) |
+| Live evidence | n/a | Spec: no live check |
+
+### Criteria
+All 9 criteria keep the result of cycle 2 (✓): same commit, their route, env, SQL and guard tests passed again in this full run. The browser script was not run again in this cycle (see Soft-fails); the criteria rest on the cycle 2 browser evidence for the same code plus the fresh tests.
+
+### Gates
+- security: fired; approved by the owner on 2026-11-28 (given in the input)
+- schema: fired; approved by the owner on 2026-11-28 (given in the input)
+- adr, architecture-contract, dependencies: not fired
+
+### Findings
+1. The full integration suite was again not green: 3 timeouts at 30 s in `generation.test.ts` (a different file from cycle 2's failures), which pass alone. Under the verdict rules a failing check is `failed evaluation`. As in cycle 2 this is not a defect in RF-01 code; a different file times out on each full run while other processes keep the CPU at 100%. Owner decides: raise the integration `testTimeout`/`hookTimeout` for the PDF and job tests, or run the suite on a machine with nothing else running.
+
+### Soft-fails
+- The browser verification script (spec Section 7, steps 1 to 10) and the dev server run were not repeated in this cycle: the verdict was already fixed by the failing suite, the code is identical to cycle 2 (all steps ok there), and the run needs the shared database and heavy CPU. Cycle 2 evidence stands for that commit.
+- The integration suite ran against the project's single shared local database, not a per-session one; the two questionnaire-version configurations were not run separately.
+- The shared checkout moved to `master` during the run (another session); this run did not touch it.
+
+### What I did not verify
+- The browser script in this cycle (see above); production behavior and hosting logs (accepted residual risk); criterion 7 in a browser (by design); the RF-02 and RF-03 hand-off.
+- No `verify-*@example.com` customers or `rate_limits` rows were created in this cycle by browser runs; the integration tests clean their own data.
+
+## Cycle 2 of 4: failed evaluation
+Date: 2026-11-29
+Commit evaluated: 0715a7a, branch feat/result-consultancy-cta, base 13420c5 (the RF-01 diff taken from 8ac69b1^; since cycle 1 only evaluation.md, spec.md and STATUS.md changed, no code)
+Judging: model-assisted (two gates fired; the feature is medium)
+Overrides: approved `security` and `schema` (owner, 2026-11-28); owner accepted request-line logs (dev server and hosting) as the residual risk, and script step 9 of the spec was amended (committed)
+
+### Deterministic checks
+| Check | Result | Evidence |
+|---|---|---|
+| Full suite (lint, typecheck, tests) | fail | `tsc --noEmit` exit 0; `next lint` exit 0 (6 warnings in files RF-01 did not touch); unit 58 files, 419/419. Integration, three fresh full runs: 5 failed, 2 failed, 2 failed of 474, every one a `Test timed out in 30000ms` in a test outside RF-01 (run 1: retention-job "respects the batch sizes" and others, plus a second file; run 2: deletion-routes, deletion; run 3: generation x2). Each failing file passed when run alone (retention-job 12/12, deletion-routes and deletion 23/23). Cycle 1 had 474/474 on the same code. All RF-01 test files passed in every run |
+| Named tests exist and ran | pass | Every file named in spec Section 7 exists; the tester-access tests passed in all three runs; no skip or deselect |
+| Test diff against the base | pass | 8ac69b1^..HEAD: two assertions extended with the new key (report keys, RETENTION_BATCH), no deleted or loosened test, no new skip |
+| Architecture contracts | pass | No architecture-test configuration in the diff |
+| Component Overview | pass | All files named in the spec exist |
+| Live evidence | n/a | Spec: no live check |
+
+### Criteria
+- ✓ 1. Allowed e-mail with the link gives a test attempt and identical screens (route tests; browser steps 2 and 3: visible text equal to the baseline, no "teste", "modo" or "acesso", `is_test` true with one `accepted` row)
+- ✓ 2. E-mail outside the list: normal attempt (route test; browser step 4: question 1, `email_not_allowed`, `is_test` false)
+- ✓ 3. Wrong or no secret: normal attempt, same response (route tests; browser steps 5 and 10: `wrong_secret`, no row without parameter, empty and 300-character parameter register normally, empty form shows the usual field errors)
+- ✓ 4. Secret or list missing: all normal (route and env tests; browser step 6: list emptied and secret removed, both `not_configured`, `is_test` false)
+- ✓ 5. Fourth test with the same e-mail works (route test; browser step 7: five accepted in a row)
+- ✓ 6. Changed secret: old link is normal (route test; browser step 8: `wrong_secret`)
+- ✓ 7. 11th registration: normal 429 and a limited record (route test, passed in all runs; not repeated in the browser by design)
+- ✓ 8. Record holds time, result and attempt only (route and SQL tests)
+- ✓ 9. The secret appears nowhere (guard tests; browser step 9: no request to googletagmanager, analytics.google.com, doubleclick or google.com carries it in URL, header or body; cookies `_ga`, `_ga_*`, `ds_attempt` and both storages clean; the only own-origin request body with it is the registration POST; dev server output: 7 occurrences, all of them the framework's `GET /diagnostico-estilo?teste=<secret>` request lines, 0 other lines, which the amended step 9 accepts)
+
+### Application run
+Own session: dev server on port 3004, throwaway secret and list passed only through the process environment, local Supabase, viewport 360 x 640, a fresh browser context per step, headless Playwright (`playwright-cli run-code`); results are text and database rows, one screenshot of the empty-form state outside the repo.
+- Step 1 and 2 (criteria 1, 9): same visible text with and without the parameter, no forbidden words, secret not visible. ok
+- Step 3 (1, 9): arrives at "Pergunta 1 de 15", address without the parameter, cookie names `_ga`, `ds_attempt`, `_ga_3NYKM6Q9VQ`, secret in no cookie or storage. ok
+- Step 4: other e-mail, normal. ok. Step 5: wrong secret and no parameter, normal. ok
+- Step 6: empty list, then secret removed (restart each time): normal, two `not_configured` rows, no `accepted`. ok
+- Step 7: four more registrations, all reach question 1, database shows five test attempts in total with step 3. ok
+- Step 8: new secret, old link: normal, `wrong_secret`. ok
+- Step 9: see criterion 9. ok (same-origin `Referer` carries the address to our own server until the page is left, as the spec lists)
+- Step 10: empty form stays on the page with field errors; `?teste=` and a 300-character value register normally. ok
+- Database counts of this run match the script: 5 `accepted`, 1 `email_not_allowed`, 3 `wrong_secret`, 2 `not_configured`, 2 attempts without a row.
+
+### Gates
+- security: fired; approved by the owner on 2026-11-28 (given in the input)
+- schema: fired; approved by the owner on 2026-11-28 (given in the input)
+- adr, architecture-contract, dependencies: not fired
+
+### Findings
+1. The full integration suite was not green in any of three fresh runs: 5, 2 and 2 tests failed with 30 s timeouts, in different files each time and outside RF-01 (retention-job and others, deletion, generation with PDF rendering). Each passes alone; the full run took 15 to 19 minutes against the shared local database (it is shared with other sessions). Under the verdict rules a failing check is `failed evaluation`. This is not a defect found in RF-01 code, so running `implement-feature` again has nothing to fix; the owner decides: run a new verification cycle on a quiet machine and database, or raise the integration `testTimeout`.
+
+### Soft-fails
+- The integration suite ran against the project's single shared local database (`postgres`), not a per-session database; two questionnaire-version configurations (1 and 2) were not run separately.
+- Another session left uncommitted changes in the working tree during this run (`.gitignore`, `docs/STATUS.md`, `package.json`, `CLAUDE.md`, `.github/`, `scripts/*.mjs`, `.claude/`); the tree was clean at the start and these are not from this run. I did not touch them.
+
+### What I did not verify
+- Production behavior (`next start`, hosting request logs and settings), the accepted residual risk.
+- Google's own handling of history changes beyond the outgoing requests seen.
+- Criterion 7 in a browser (by design); the RF-02 and RF-03 hand-off.
+- Cleanup done: the `verify-*@example.com` customers (22 of this and the earlier cycle), their attempts and checks, and 22 `rate_limits` rows of this hour were removed.
+
 ## Cycle 1 of 4: needs human
 Date: 2026-11-27
 Commit evaluated: 7ff4e6d, branch feat/result-consultancy-cta, base 13420c5 (merge-base with master; the RF-01 diff was taken from 8ac69b1^ to HEAD, because the branch also holds other features)
