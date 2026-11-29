@@ -40,6 +40,6 @@ describe("shared constants", () => {
     expect(DELETION_REQUESTS_PER_EMAIL_PER_HOUR).toBe(3);
     expect(DELETION_REQUESTS_PER_IP_PER_HOUR).toBe(10);
     expect(DELETION_CONFIRMS_PER_IP_PER_HOUR).toBe(20);
-    expect(RETENTION_BATCH).toEqual({ requests: 20, notices: 20, attempts: 100, customers: 50 });
+    expect(RETENTION_BATCH).toEqual({ requests: 20, notices: 20, attempts: 100, customers: 50, testerChecks: 500 });
   });
 });

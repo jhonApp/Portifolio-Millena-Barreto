@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TESTER_ACCESS } from "./constants";
 
 // Environment configuration, validated per group and only when a group is used,
 // so a missing payment key never blocks work that only needs the database.
@@ -106,4 +107,20 @@ export function getSessionEnv() {
   return readGroup("session", {
     SESSION_SECRET: z.string().min(32),
   });
+}
+
+/**
+ * RF-01 tester access: the secret and the allowed e-mails. Unlike the other readers this one never
+ * throws: a missing, empty or too short setting simply turns the access off (returns null), so the
+ * registration stays the normal one. Values are never logged.
+ */
+export function getTesterAccessConfig(): { secret: string; emails: string[] } | null {
+  const secret = (process.env.TESTER_ACCESS_SECRET ?? "").trim();
+  if (secret.length < TESTER_ACCESS.SECRET_MIN_LENGTH) return null;
+  const emails = (process.env.TESTER_ACCESS_EMAILS ?? "")
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  if (emails.length === 0) return null;
+  return { secret, emails };
 }

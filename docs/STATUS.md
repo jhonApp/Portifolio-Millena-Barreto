@@ -3,6 +3,19 @@
 Central state of the project. Updated by `spec-writer`, `implement-feature` and `verify-feature`. Read it first when starting a session. A feature is done only when `verify-feature` sets `success`.
 Format: see `~/.claude/skills/spec-writer/status-template.md`.
 
+## Initiatives
+
+Each initiative has its own PRD, its own `STATUS.md` and its own RF numbering. The table below is the original product only. To find work in progress, open the status file of the initiative you are touching.
+
+| Initiative | PRD | Status file |
+|---|---|---|
+| Original product (RF-01 to RF-12) | `docs/prd/PRD-Descubra-Seu-Estilo.md` | this file |
+| Quiz v2 (two-choice answers, duels, badges) | `docs/prd/PRD-Quiz-Multipla-Escolha-Gamificado.md` | `docs/quiz-v2/STATUS.md` |
+| Quiz loading feedback | `docs/prd/PRD-Quiz-Loading-Feedback.md` | `docs/quiz-loading/STATUS.md` |
+| Tester access link | `docs/prd/PRD-Tester-Access-Link.md` | `docs/tester-access/STATUS.md` |
+
+Features that wait on a human (live provider checks, keys, product decisions) are marked `needs human` or `pending` in the Status and Live columns. The agent stops at those and reports; see "Where the agent stops and asks" in `CLAUDE.md`.
+
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Platform Foundation and Data Model | 1 | none | yes | 5/5 | 4/4 | n/a | implemented | 2026-11-20 4e6a8e1 |

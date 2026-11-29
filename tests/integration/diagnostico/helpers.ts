@@ -38,6 +38,7 @@ export const TABLES = [
   "automation_errors",
   "deletion_requests",
   "rate_limits",
+  "tester_access_checks",
 ] as const;
 
 export function uniqueVersion(): number {

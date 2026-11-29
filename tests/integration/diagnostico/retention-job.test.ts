@@ -46,6 +46,7 @@ type Report = {
   unpaidAttemptsPurged: number;
   paidCustomersErased: number;
   requestsCleaned: number;
+  testerChecksPurged: number;
 };
 
 async function runJob(options: { now?: Date } = {}): Promise<Report> {
@@ -98,6 +99,28 @@ describe("GET /api/diagnostico/jobs/retention", () => {
     expect((await response.json()).error.code).toBe("CONFIG_ERROR");
   });
 
+  it("the job purges tester checks older than 30 days and keeps newer ones", async () => {
+    const old = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
+    const recent = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: rows, error } = await db
+      .from("tester_access_checks")
+      .insert([
+        { result: "wrong_secret", checked_at: old },
+        { result: "wrong_secret", checked_at: recent },
+      ])
+      .select("id, checked_at");
+    expect(error).toBeNull();
+    const oldId = rows!.find((row) => new Date(row.checked_at).getTime() < Date.now() - 30 * 24 * 60 * 60 * 1000)!.id;
+    const recentId = rows!.find((row) => row.id !== oldId)!.id;
+    try {
+      await runJob();
+      const { data: left } = await db.from("tester_access_checks").select("id").in("id", [oldId, recentId]);
+      expect((left ?? []).map((row) => row.id)).toEqual([recentId]);
+    } finally {
+      await db.from("tester_access_checks").delete().in("id", [oldId, recentId]);
+    }
+  });
+
   it("the job answers only counts", async () => {
     const mine = await customer();
     await expireAttempt(db, mine.attemptId);
@@ -107,7 +130,7 @@ describe("GET /api/diagnostico/jobs/retention", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     const text = await response.text();
     const body = JSON.parse(text) as Report;
-    expect(Object.keys(body).sort()).toEqual(["deletions", "notices", "paidCustomersErased", "requestsCleaned", "unpaidAttemptsPurged"]);
+    expect(Object.keys(body).sort()).toEqual(["deletions", "notices", "paidCustomersErased", "requestsCleaned", "testerChecksPurged", "unpaidAttemptsPurged"]);
     expect(Object.keys(body.deletions).sort()).toEqual(["completed", "pending", "processed"]);
     for (const personal of [mine.email, mine.customerId, mine.attemptId]) expect(text).not.toContain(personal);
   });

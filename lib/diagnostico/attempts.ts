@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
-import type { DeliveryPreference } from "./constants";
+import type { DeliveryPreference, TesterCheckResult } from "./constants";
 
 type Db = SupabaseClient<Database>;
 
@@ -14,6 +14,9 @@ export type CreateAttemptInput = {
   idempotencyKey: string;
   consentVersion: string;
   consentText: string;
+  /** RF-01: the tester mark and the check result, written in the same transaction as the attempt. */
+  isTest?: boolean;
+  checkResult?: TesterCheckResult | null;
 };
 
 export async function findAttemptByIdempotencyKey(db: Db, key: string): Promise<string | null> {
@@ -44,6 +47,8 @@ export async function createAttempt(
     p_idempotency_key: input.idempotencyKey,
     p_consent_version: input.consentVersion,
     p_consent_text: input.consentText,
+    p_is_test: input.isTest ?? false,
+    p_check_result: input.checkResult ?? undefined,
   });
   if (!error && data) return { attemptId: data as string, created: true };
 

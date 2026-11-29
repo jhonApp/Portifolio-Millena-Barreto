@@ -37,3 +37,6 @@ next-env.d.ts
 
 # e-mails written by the development mail provider (RF-08)
 .local-mail/
+
+# claude code local files (launch.json is machine-specific)
+/.claude/launch.json
