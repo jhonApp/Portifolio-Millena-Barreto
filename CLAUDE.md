@@ -63,6 +63,13 @@ Files live in `docs/<initiative>/RF-xx-<slug>/` (`spec.md`, `plan.md`, `evaluati
 `docs/STATUS.md` is the index: read it first. Each initiative has its own `STATUS.md` and its own RF
 numbering. A feature is done only when `verify-feature` sets `success`.
 
+## Pull requests
+
+The agent opens, updates and merges its own pull requests without asking. Merge only when every required
+check is green (`gh pr checks <n>` shows `checks` as pass) and the feature status is `success`. Use squash
+and never bypass checks or protections (`--admin` is not allowed). A red check is fixed on the branch, not
+worked around.
+
 ## Where the agent stops and asks
 
 Do not decide these alone. Report what is needed and wait:
