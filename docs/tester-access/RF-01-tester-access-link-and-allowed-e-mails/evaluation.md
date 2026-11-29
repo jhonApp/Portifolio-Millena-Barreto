@@ -1,5 +1,57 @@
 # Evaluation: RF-01 Tester Access Link and Allowed E-mails
 
+## Cycle 4 of 4: success
+Date: 2026-11-29
+Verdict note: the first pass of this cycle ended in `needs human` on two open points. The owner then decided both on 2026-11-29 (written in the session): finding 1 is accepted as a residual risk and step 2 of the spec was amended to say so (the spec edit is the owner's, outside this skill); for finding 2 the owner authorized publishing version 1 temporarily, and the suite was run again (see the second configuration below). With both closed and nothing else open, the Step 7 rules give `success`.
+Commit evaluated: b9c98c0, branch master, clean working tree at the start. Base for the RF-01 diff: 8ac69b1^ (same as cycles 1 to 3). The RF-01 code and tests are unchanged since cycle 2.
+Judging: model-assisted (two gates fired; the feature is medium)
+Overrides: approved `security` and `schema` (owner, 2026-11-28); owner accepted request-line logs as the residual risk; no test or config changed. The owner closed the browser before the run; CPU read 62 to 74% at the start (not idle, but no timeouts occurred).
+
+### Deterministic checks
+| Check | Result | Evidence |
+|---|---|---|
+| Full suite (lint, typecheck, tests) | pass | `tsc --noEmit` exit 0; `next lint` exit 0 (6 warnings in files RF-01 did not touch); unit 58 files, 419/419 (21 s); integration with the questionnaire version that was published (version 2): 47 files, 474/474 (186 s), no timeout, no skip; integration again with version 1 published (second configuration, owner authorized): 47 files, 474/474 (209 s), no failure |
+| Named tests exist and ran | pass | Spot-checked 9 named tests from spec Section 7 by exact name (each found in one file); all integration and unit files of RF-01 are in the passing totals |
+| Test diff against the base | pass | 8ac69b1^..HEAD: no `.skip`, `.only`, `xit` or `todo` added; the only removed test lines are two assertions extended with the new key (report keys in retention-job.test.ts, RETENTION_BATCH in constants.test.ts) |
+| Architecture contracts | pass | No architecture-test configuration in the diff |
+| Component Overview | pass | Unchanged since cycle 2 (all files exist) |
+| Live evidence | n/a | Spec: no live check |
+
+### Criteria
+- ✓ 1. Allowed e-mail with the link: test attempt, identical screens (route tests; browser steps 1 to 3: visible text equal to the baseline, no "teste", "modo" or "acesso", arrival at "Pergunta 1 de 15", address without the parameter, `is_test` true with one `accepted` row)
+- ✓ 2. Other e-mail: normal attempt (route tests; step 4: same page text, question 1, `email_not_allowed`, `is_test` false)
+- ✓ 3. Wrong or no secret: normal attempt, same response (route tests; steps 5 and 10: `wrong_secret` with `is_test` false, no row without the parameter, an empty `teste=` writes no row, 300 characters writes `wrong_secret`, the empty form shows the usual field errors)
+- ✓ 4. Secret or list missing: all normal (route and env tests; step 6: empty list and then empty secret, each restarted, two `not_configured` rows, `is_test` false, no `accepted`)
+- ✓ 5. Fourth test with the same e-mail works (route test; step 7: four more registrations all reached question 1, five test attempts in total with step 3)
+- ✓ 6. Changed secret: old link is normal (route test; step 8: `wrong_secret`, `is_test` false, the five earlier test attempts kept their mark)
+- ✓ 7. 11th registration: normal 429 and a limited record (route test, passed; not repeated in the browser by design)
+- ✓ 8. Record holds time, result and attempt only (route and SQL tests, passed)
+- ✓ 9. Secret appears nowhere (guard tests; step 9: 8 requests to other hosts (googletagmanager, analytics.google.com, doubleclick, google.com, google.com.br), 0 carry the secret in URL, header or body; cookies `_ga`, `_ga_*`, `ds_attempt` and both storages clean; the only own-host request with it in the body is `POST /api/diagnostico/attempts`; dev server output: 10 occurrences over four server runs, all of them the framework's `GET /diagnostico-estilo?teste=<secret>` request line, 0 other lines). Two notes below under Findings
+
+### Application run
+Own session: dev server on port 3001 (reserved for this worktree), throwaway secrets and e-mails passed only through the process environment and a scratch file outside the repository, local Supabase, viewport 360 x 640, a fresh browser context per registration, headless Playwright (`playwright-cli run-code`). To stay under the normal limit of 10 registrations per hour, the steps 6 and 8 registrations used distinct `x-forwarded-for` values (the app takes the address from that header).
+Database counts of the run match the script: 5 `accepted`, 1 `email_not_allowed`, 3 `wrong_secret`, 2 `not_configured`, 13 attempts of which 5 are tests, 2 attempts without a row.
+
+### Gates
+- security: fired; approved by the owner on 2026-11-28 (given in the input)
+- schema: fired; approved by the owner on 2026-11-28 (given in the input)
+- adr, architecture-contract, dependencies: not fired
+
+### Findings
+No check failed. Two points were open after the first pass; both are now closed by the owner (2026-11-29):
+1. CLOSED, accepted by the owner (option A), spec step 2 amended. I also tried a middleware that rewrites the request without the parameter: it runs, but Next still echoes the original address, so only moving the secret out of the query string (for example into the `#` fragment) would remove it, which changes the link format and re-opens the security gate; the owner declined that. The secret is present in the response HTML of the link request itself (2 occurrences, inside Next's own bootstrap script that echoes the requested address; also in the rendered DOM source). It is not visible text and not in any request to another host. Spec script step 2 says the page source must not contain it "anywhere except in the address bar", so read literally the step differs. The earlier cycles recorded it as a known deviation (it cannot be removed without changing how the link works) and judged criterion 9 on the later surfaces. Same-origin requests also carry the full address in `Referer` to our own server until the page is left, as the spec lists. Owner: accept both as the same class of residual risk as the request-line logs, or amend step 2.
+2. CLOSED. The spec's two-configuration rule: version 2 was already the published one in the shared local database (since 2026-11-23), so the first run covered version 2, and I first misread it as version 1. The owner authorized a temporary swap: `npm run quiz:publish -- 1`, full integration suite 474/474, then `npm run quiz:publish -- 2`. Afterwards versions 1 and 2 match the snapshot taken before (ids, status, and `published_at` restored by a direct update because the script writes the current time); 7 extra archived rows with random version numbers are leftovers of the suite's own fixtures (the snapshot already held hundreds of them, I left them).
+
+### Soft-fails
+- The integration suite uses the project's single shared local database by design (spec Section 7 and project CLAUDE.md), not a per-session one. Not counted against `success`.
+- CPU was at 62 to 74% from other processes when the first suite run started; no timeout occurred.
+
+### What I did not verify
+- Production behavior (`next start`, hosting request logs), the accepted residual risk.
+- Criterion 7 in a browser (by design); the RF-02 and RF-03 hand-off.
+- The tester-limit and normal-limit behavior with the `x-forwarded-for` values I set (the route tests cover it).
+- Cleanup done: the 13 `verify-*-c4@example.com` customers (attempts cascade) and 6 `rate_limits` rows of this hour were removed; `tester_access_checks` rows were kept (they carry no personal data and the 30-day purge removes them). An untracked `.playwright-cli/` folder (browser snapshots) was left in the repository root: my command to delete it was blocked, remove it by hand.
+
 ## Cycle 3 of 4: failed evaluation
 Date: 2026-11-29
 Commit evaluated: 0715a7a, branch feat/result-consultancy-cta, base 13420c5 (the RF-01 diff taken from 8ac69b1^). The code is the same as in cycle 2 (nothing but docs and the harness differ). The shared checkout changed branch under the run (the main working tree moved from `chore/autonomous-dev-harness` to `master` while the checks were starting), so the run was made in a separate git worktree of this commit with `.env.local` copied and `node_modules` linked; the two output files were written there.
