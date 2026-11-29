@@ -15,7 +15,9 @@
     "db:reset": "supabase db reset",
     "quiz:publish": "node scripts/publish-questionnaire-version.mjs",
     "quiz:compare": "node scripts/quiz-compare.mjs",
-    "db:types": "supabase gen types typescript --local > lib/diagnostico/database.types.ts"
+    "db:types": "supabase gen types typescript --local > lib/diagnostico/database.types.ts",
+    "db:sandbox": "node scripts/db-sandbox.mjs",
+    "gates": "node scripts/run-gates.mjs"
   },
   "dependencies": {
     "@formspree/react": "^2.5.1",
