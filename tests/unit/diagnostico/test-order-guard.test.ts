@@ -54,8 +54,8 @@ describe("the test order code", () => {
       const source = read(file);
       if (file === "app/diagnostico-estilo/checkout/page.tsx") {
         // The server page decides through isTestAttempt and never passes the mark to a component.
-        expect(source).toMatch(/isTestAttempt/);
-        expect(source).not.toMatch(/is_test|isTest=/);
+        expect(source).toMatch(/resolveCheckoutScreen/);
+        expect(source).not.toMatch(/is_test|isTestAttempt|isTest=/);
         continue;
       }
       expect(source, file).not.toMatch(/is_test|isTestAttempt/);

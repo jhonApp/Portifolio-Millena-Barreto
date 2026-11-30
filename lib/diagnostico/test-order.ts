@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { recordAutomationError } from "./automation-errors";
+import { resolveCheckoutAccess } from "./checkout";
 import { PRICE_CENTS } from "./constants";
 import type { Database } from "./database.types";
 import { startGeneration as defaultStartGeneration } from "./generation-hook";
@@ -37,6 +38,22 @@ export async function isTestAttempt(db: Db, attemptId: string): Promise<boolean>
     .maybeSingle();
   if (error) throw new Error(`isTestAttempt failed: ${error.message}`);
   return data?.is_test === true;
+}
+
+export type CheckoutScreen = { kind: "redirect"; to: string } | { kind: "test" } | { kind: "pix" };
+
+/**
+ * Which screen the checkout page shows. The page renders what this says and nothing else, so the
+ * decision (redirect, "Modo teste" or the Pix) is testable without a browser and the mark never
+ * reaches a component.
+ */
+export async function resolveCheckoutScreen(
+  db: Db,
+  store: { get(name: string): { value: string } | undefined },
+): Promise<CheckoutScreen> {
+  const access = await resolveCheckoutAccess(db, store);
+  if (!access.ok) return { kind: "redirect", to: (access as { redirectTo: string }).redirectTo };
+  return (await isTestAttempt(db, access.attemptId)) ? { kind: "test" } : { kind: "pix" };
 }
 
 /**

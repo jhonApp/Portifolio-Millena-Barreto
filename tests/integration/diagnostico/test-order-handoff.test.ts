@@ -2,7 +2,9 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { POST as register } from "@/app/api/diagnostico/attempts/route";
 import { handleTestCheckout } from "@/app/api/diagnostico/checkout/test/handler";
-import { isTestAttempt } from "@/lib/diagnostico/test-order";
+import { ATTEMPT_COOKIE } from "@/lib/diagnostico/attempt-session";
+import { EXPIRED_PATH, INCOMPLETE_PATH } from "@/lib/diagnostico/paths";
+import { isTestAttempt, resolveCheckoutScreen } from "@/lib/diagnostico/test-order";
 import { adminClient, fillAnswersWith } from "./helpers";
 
 // Hand-off of RF-02 as the consumer of RF-01 (the tester mark of an attempt). The real registration
@@ -75,6 +77,47 @@ afterAll(async () => {
   await db.from("rate_limits").delete().like("key", "tester:%");
   await db.from("rate_limits").delete().like("key", "attempt:%");
   if (attemptIds.length) await db.from("rate_limits").delete().in("key", attemptIds.map((id) => `checkout:${id}`));
+});
+
+const storeFor = (cookie?: string) => ({
+  get: (name: string) => {
+    const [cookieName, value] = (cookie ?? "").split("=");
+    return cookie && name === cookieName ? { value } : undefined;
+  },
+});
+
+describe("the checkout page decision", () => {
+  it("a test attempt gets the test screen and any other attempt gets the Pix", async () => {
+    const test = await registerWith(ALLOWED, SECRET);
+    const normal = await registerWith(`normal-${randomUUID()}@example.com`, SECRET);
+    expect(await resolveCheckoutScreen(db, storeFor(test.cookie))).toEqual({ kind: "test" });
+    expect(await resolveCheckoutScreen(db, storeFor(normal.cookie))).toEqual({ kind: "pix" });
+  });
+
+  it("a visitor without a valid attempt or with unanswered questions is redirected, never shown the test screen", async () => {
+    expect(await resolveCheckoutScreen(db, storeFor())).toEqual({ kind: "redirect", to: EXPIRED_PATH });
+    expect(await resolveCheckoutScreen(db, storeFor(`${ATTEMPT_COOKIE}=forged`))).toEqual({ kind: "redirect", to: EXPIRED_PATH });
+
+    emails.push(ALLOWED);
+    const response = await register(
+      new Request("http://localhost/api/diagnostico/attempts", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": randomIp() },
+        body: JSON.stringify({
+          fullName: "Maria Souza",
+          email: ALLOWED,
+          whatsapp: "(11) 91234-5678",
+          deliveryPreference: "email",
+          consent: true,
+          idempotencyKey: randomUUID(),
+          teste: SECRET,
+        }),
+      }),
+    );
+    const cookie = (response.headers.get("set-cookie") ?? "").split(";")[0];
+    const screen = await resolveCheckoutScreen(db, storeFor(cookie));
+    expect(screen).toEqual({ kind: "redirect", to: INCOMPLETE_PATH });
+  });
 });
 
 describe("RF-01 to RF-02 hand-off", () => {

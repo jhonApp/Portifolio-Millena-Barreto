@@ -3,8 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Checkout from "@/components/Diagnostico/Checkout";
 import TestCheckout from "@/components/Diagnostico/TestCheckout";
-import { isTestAttempt } from "@/lib/diagnostico/test-order";
-import { resolveCheckoutAccess } from "@/lib/diagnostico/checkout";
+import { resolveCheckoutScreen } from "@/lib/diagnostico/test-order";
 import { PRICE_CENTS } from "@/lib/diagnostico/constants";
 import { formatPrice } from "@/lib/diagnostico/checkout-state";
 import { getSupabaseAdmin } from "@/lib/diagnostico/supabase-server";
@@ -28,11 +27,11 @@ const BENEFITS = [
 
 export default async function CheckoutPage() {
   // Creates nothing: the Pix is requested by the client component after the page loads.
-  const access = await resolveCheckoutAccess(getSupabaseAdmin(), cookies());
-  if (!access.ok) redirect((access as { redirectTo: string }).redirectTo);
-
   // A test attempt skips the Pix. The mark is read here, on the server, and never sent to the browser.
-  if (await isTestAttempt(getSupabaseAdmin(), access.attemptId)) {
+  const screen = await resolveCheckoutScreen(getSupabaseAdmin(), cookies());
+  if (screen.kind === "redirect") redirect(screen.to);
+
+  if (screen.kind === "test") {
     return (
       <section className="mx-auto max-w-[560px] py-4 xl:py-10">
         <h1 className="font-primary text-[36px] leading-none text-primary xl:text-[56px]">
