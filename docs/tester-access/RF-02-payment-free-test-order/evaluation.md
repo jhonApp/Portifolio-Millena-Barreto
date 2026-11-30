@@ -1,5 +1,65 @@
 # Evaluation: RF-02 Payment-free Test Order
 
+## Cycle 2 of 4: needs human
+Date: 2026-11-30
+Commit evaluated: afd336c, branch feat/tester-access-rf02, base 112c4ee
+Judging: model-assisted (a gate fired and the feature is medium)
+Overrides: owner input "approved: schema, security" (written 2026-11-30: "aprovo schema e security"); owner input "approved: adr" (written 2026-11-30: "aprovo o gate adr também")
+
+### Deterministic checks
+| Check | Result | Evidence |
+|---|---|---|
+| Full suite (lint, typecheck, tests) | pass | `npm run typecheck` exit 0; `npm run lint` exit 0 (4 known react-pdf alt-text warnings plus 2 `exhaustive-deps` warnings in `Checkout.tsx`, a file this feature does not touch); `npm test` 433/433 (61 files); `npm run test:integration` 502/502 (51 files) with questionnaire version 2 published |
+| Named tests exist and ran | pass | All tests named in spec Section 7 exist and ran in the two suites; the page decision is now covered by `resolveCheckoutScreen` tests in `test-order-handoff.test.ts` |
+| Test diff against the base | pass | `base..HEAD` only adds tests (plus one import line in `delivery.test.ts` and a 4-line change in `test-order-guard.test.ts` made after cycle 1, to follow the new `lib` code); no deleted test, no new skip, xfail or todo |
+| Architecture contracts | pass | No architecture test configuration changed |
+| Component Overview | pass | Every file of the overview exists; contracts match |
+| Live evidence | n/a | The spec declares no live check |
+
+### Criteria
+- ✓ 1. Test attempt sees "Modo teste: pagamento dispensado" with the loading line, no Pix, no charge (browser step 2: the screen shows the title and then "Estamos preparando seu diagnóstico…", no price, no QR code, no Pix; `test-order-route.test.ts`, `test-checkout-view.test.ts`, `test-order-handoff.test.ts` page-decision tests; screenshots /tmp/rf02/s1.png and s2.png)
+- ✓ 2. Order approved without a payment, real generation starts (`test-order-route.test.ts`, `test-order-sql.test.ts`; browser step 2/3: order `is_test` true, 0 `payments` rows, status DELIVERED)
+- ✓ 3. Same scores, styles, structure and PDF as a real order (`test-order-generation.test.ts`; browser step 3: result page with predominant and second style and the PDF button)
+- ✓ 4. E-mail with the PDF and the "[TESTE] " subject (`delivery.test.ts`, `diagnosis-email.test.ts`; browser step 4: simulated e-mail subject "[TESTE] Seu diagnóstico de estilo chegou!", to the typed address, PDF file written)
+- ✓ 5. A normal attempt keeps the Pix (browser step 5: checkout with "R$ 9,90 - pagamento único via Pix"; DB: order `is_test` false and one `payments` row; route tests)
+- ✓ 6. Test route by hand on a normal attempt (browser step 6: checkout shows the normal screen, console POST gives 409 `NOT_A_TEST`, no new order; `test-order-route.test.ts`, `test-order-sql.test.ts`)
+- ✓ 7. Repeated request approves once and generates once (browser step 7: Back, tap again and two reloads give the result each time; DB: one order, one result, one e-mail file; `test-order-route.test.ts`, `test-order-sql.test.ts`)
+- ✓ 8. Payment simulation off and unused (`test-order-guard.test.ts`, `payment-simulation.test.ts`, `no-hardcoded-secrets.test.ts`)
+- ✓ 9. Hand-off RF-01 to RF-02 (`test-order-handoff.test.ts` through the real registration route; browser: link with the secret and the allowed e-mail gives the test screen, another e-mail gives the Pix)
+
+### Application run
+Dev server on port 3010 (this session), throwaway tester secret and allowed e-mail, payment and e-mail simulation passed as process environment variables; viewport 360 x 640; `.env.local` never read. Data created by the run (3 customers with example.com e-mails) was deleted afterwards.
+- Script step 1 (criterion 1): ok (completion page "15 de 15 perguntas respondidas" with the button, no mention of a test)
+- Step 2 (1, 2): ok (test screen, no Pix; order is_test true, no payment row)
+- Step 3 (2, 3): ok (waiting text, then the result page by itself; order DELIVERED, one result with the PDF path)
+- Step 4 (4): ok (subject "[TESTE] Seu diagnóstico de estilo chegou!", recipient the typed address, PDF written)
+- Step 5 (5): ok with a note (checkout with price and Pix; the payment simulation paid the order within seconds, so the order was DELIVERED, not PENDING; is_test false, one payments row)
+- Step 6 (6): ok (checkout normal, 409 NOT_A_TEST, no new order)
+- Step 7 (7): ok (one order, one result, one e-mail)
+- Step 8 (1, 6): ok (blocked test route gives "Algo deu errado" and "Tentar novamente", retry reaches the result; cleared cookies give the registration page with "Sua sessão expirou"; checkout with fewer than 15 answers redirects to `/perguntas`; scrollWidth 360 at 360 px)
+- Note on step 2 of the script: `result_tokens` holds 2 rows per order after delivery, for test and real orders alike (one at approval, one minted by the delivery). The script says "one token" at approval time, which holds.
+
+### Gates
+- schema: fired (migration `20260101000021_test_order.sql`); approved by the owner on 2026-11-30 (`approved: schema` input to this run)
+- security: fired (approval of an order without a charge); approved by the owner on 2026-11-30 (`approved: security` input to this run)
+- adr: fired (`docs/adr/0001-...md`); approved by the owner on 2026-11-30 (`approved: adr` input) and also autonomous under the global `CLAUDE.md` (new ADR, not superseding)
+- architecture-contract: not fired
+- dependencies: not fired
+
+### Findings
+1. Cycle 1 findings are resolved: the page decision has tests, ADR 0001 exists, and the browser script ran in full.
+2. The working tree was modified during this run by something other than this evaluation: `CLAUDE.md` (the `security` gate wording, now says the owner types `approved: security` to `verify-feature`). The evaluator did not touch it; it is not part of the commit evaluated.
+
+### Soft-fails
+- The integration suite was run only with questionnaire version 2 published. Running it with version 1 means switching the published version in the shared database; the permission system denied that action in this session and no workaround was attempted. The spec and `CLAUDE.md` ask for both configurations. The implementer's claim of 502/502 with version 1 is not evidence here.
+- Integration tests ran against the shared `postgres` database; no other session was running tests.
+
+### What I did not verify
+- The suite with questionnaire version 1 published (above).
+- The Pix screen before the simulated payment arrived (step 5 reached the result through the payment simulation).
+- The real Resend acceptance of the "[TESTE]" subject (RF-08 live check, owner's approval pending) and real AbacatePay.
+- The exclusion of test orders from counts and the 72-hour cleanup (RF-03).
+
 ## Cycle 1 of 4: needs human
 Date: 2026-11-30
 Commit evaluated: 3a572a7, branch feat/tester-access-rf02, base 112c4ee
