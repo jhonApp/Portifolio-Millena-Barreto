@@ -21,6 +21,25 @@ describe("diagnosis e-mail template", () => {
     expect(EMAIL_SUBJECT).toBe("Seu diagnóstico de estilo chegou!");
   });
 
+  it("a test e-mail has the TESTE prefix in the subject only", () => {
+    const test = renderDiagnosisEmail({ ...INPUT, testMode: true });
+    expect(test.subject).toBe("[TESTE] Seu diagnóstico de estilo chegou!");
+    expect(test.html).not.toContain("[TESTE]");
+    expect(test.text).not.toContain("[TESTE]");
+  });
+
+  it("the body of a test e-mail equals the normal body", () => {
+    const normal = renderDiagnosisEmail(INPUT);
+    const test = renderDiagnosisEmail({ ...INPUT, testMode: true });
+    expect(test.html).toBe(normal.html);
+    expect(test.text).toBe(normal.text);
+  });
+
+  it("the subject of a normal e-mail is unchanged", () => {
+    expect(renderDiagnosisEmail(INPUT).subject).toBe(EMAIL_SUBJECT);
+    expect(renderDiagnosisEmail({ ...INPUT, testMode: false }).subject).toBe(EMAIL_SUBJECT);
+  });
+
   it("the html and the text contain the first name both styles and the link", () => {
     const { html, text } = renderDiagnosisEmail(INPUT);
     for (const part of ["Maria", "Elegante", "Romântico", INPUT.link]) {

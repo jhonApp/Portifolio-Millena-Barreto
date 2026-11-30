@@ -4,7 +4,8 @@ import { DIAGNOSIS_BUCKET, diagnosisPdfPath } from "@/lib/diagnostico/diagnosis-
 import { generateDiagnosis } from "@/lib/diagnostico/generation";
 import { loadResultByToken } from "@/lib/diagnostico/result-page";
 import { findResultToken, mintResultToken } from "@/lib/diagnostico/result-token";
-import { adminClient, createApprovedOrder, recordingEmailProvider } from "./helpers";
+import { createTestOrder } from "@/lib/diagnostico/test-order";
+import { adminClient, createApprovedOrder, createTestAttemptWithAnswers, recordingEmailProvider } from "./helpers";
 
 // Generating and delivering several PDFs takes more than the default 30 s in a slow whole-suite run.
 vi.setConfig({ testTimeout: 120000 });
@@ -102,6 +103,32 @@ describe("the diagnosis e-mail", () => {
     expect(message.attachments).toHaveLength(1);
     expect(message.attachments![0].filename).toBe("diagnostico-de-estilo.pdf");
     expect(new TextDecoder().decode(message.attachments![0].content)).toBe("%PDF-1.4 fake");
+  });
+
+  it("the e-mail of a test order has the TESTE prefix, goes to the registered address and carries the PDF", async () => {
+    const attempt = await createTestAttemptWithAnswers(db);
+    customerIds.push(attempt.customerId);
+    const { orderId } = await createTestOrder(db, attempt.attemptId, async () => {});
+    orderIds.push(orderId);
+    await generateUntilDone(orderId);
+
+    const { provider, sent } = recordingEmailProvider();
+    expect(await deliverDiagnosis(db, orderId, { token: TOKEN, deps: { provider } })).toEqual({ result: "sent", orderId });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toBe(attempt.email);
+    expect(sent[0].subject).toBe("[TESTE] Seu diagnóstico de estilo chegou!");
+    expect(sent[0].attachments).toHaveLength(1);
+    expect(sent[0].attachments![0].filename).toBe("diagnostico-de-estilo.pdf");
+    expect(linkOf(sent[0].html)).toBe(`http://localhost:3001/diagnostico-estilo/resultado/${TOKEN}`);
+    expect((await orderRow(orderId)).status).toBe("DELIVERED");
+  });
+
+  it("the e-mail of a real order has no prefix", async () => {
+    const { orderId } = await generatedOrder();
+    const { provider, sent } = recordingEmailProvider();
+    await deliverDiagnosis(db, orderId, { token: TOKEN, deps: { provider } });
+    expect(sent[0].subject).toBe("Seu diagnóstico de estilo chegou!");
+    expect(sent[0].subject).not.toContain("TESTE");
   });
 
   it("a delivered order is DELIVERED and the delivery SENT", async () => {
