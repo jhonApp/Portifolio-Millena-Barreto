@@ -40,3 +40,6 @@ next-env.d.ts
 
 # claude code local files (launch.json is machine-specific)
 /.claude/launch.json
+
+# Playwright CLI session data
+/.playwright-cli/
