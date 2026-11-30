@@ -2,6 +2,8 @@
 
 Date: 2026-11-30. Commit: a51eff8. Database: `portifolio_claude_feat_tester_access_rf02` (own scratch database, dropped afterwards).
 
+Raw command output (second, clean collection at commit 5cb6d1a): `sandbox-migration-21.raw.txt` in this folder. The table below summarizes it.
+
 Command: `npm run db:sandbox -- create`
 Result: `portifolio_claude_feat_tester_access_rf02 created, 21 migrations applied.` (no error)
 
