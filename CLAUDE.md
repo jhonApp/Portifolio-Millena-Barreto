@@ -89,5 +89,7 @@ Do not decide these alone. Report what is needed and wait:
 - Price, consent text, privacy policy text and any other product or legal decision.
 - A migration that drops, renames or rewrites data, or that must run on a database that is not local.
 - The `security` gate of `verify-feature` (secrets, authentication, permissions, code that approves an
-  order, log redaction). The owner approves it once and the approval is written in the status file.
+  order, log redaction). The owner approves it by typing `approved: security` to the `gate-approver` or to
+  `verify-feature`; it is quoted in `gate-approval.md` for that diff hash. The implementing agent never
+  writes a gate approval line, and no gate is approved by the session that wrote the code.
 - A merge conflict where both sides changed the same logic and the intent is unclear.
