@@ -470,6 +470,34 @@ export async function createCustomerWithAnswers(db: SupabaseClient<Database>, em
   return { customerId: customer.id, attemptId: attempt.id, email: customer.email };
 }
 
+/**
+ * A customer with one attempt marked as a test (inserted directly, as the RF-01 SQL contract
+ * allows) and 15 answers. `isTest: false` gives the same fixture for a normal attempt.
+ */
+export async function createTestAttemptWithAnswers(
+  db: SupabaseClient<Database>,
+  options: { isTest?: boolean; answers?: number } = {},
+) {
+  const { data: customer, error } = await db
+    .from("customers")
+    .insert({ name: "Maria Teste Silva", email: `teste-${randomUUID()}@example.com`, whatsapp: "+5511912345678" })
+    .select()
+    .single();
+  if (error) throw new Error(`createTestAttemptWithAnswers: ${error.message}`);
+  const { data: attempt, error: attemptError } = await db
+    .from("purchase_attempts")
+    .insert({ customer_id: customer.id, delivery_preference: "email", is_test: options.isTest ?? true })
+    .select()
+    .single();
+  if (attemptError) throw new Error(`createTestAttemptWithAnswers: ${attemptError.message}`);
+  if (options.answers === undefined || options.answers === 15) {
+    await fillAnswersWith(db, attempt.id, () => 0);
+  } else {
+    await fillAnswers(db, attempt.id, options.answers);
+  }
+  return { customerId: customer.id, attemptId: attempt.id, email: customer.email };
+}
+
 export type TwoChoiceFixture = {
   version: Database["public"]["Tables"]["questionnaire_versions"]["Row"];
   /** Questions 1 to 3 allow two choices; question 4 allows one. Alternatives are in position order. */

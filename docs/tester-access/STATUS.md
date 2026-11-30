@@ -7,7 +7,7 @@ The IDs RF-01 to RF-03 here are the ones of the tester access link PRD. They are
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Tester Access Link and Allowed E-mails | 1 | none | yes | 3/3 | 9/9 | n/a | success | 2026-11-29, b9c98c0 (cycle 4) |
-| RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 0/3 | 0/9 | n/a | spec ready | none |
+| RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 1/3 | 0/9 | n/a | in progress | none |
 | RF-03 | Test Order Isolation and Cleanup | 3 | RF-02 | no | none | none | none | not started | none |
 
 ## Criteria
