@@ -7,7 +7,7 @@ The IDs RF-01 to RF-03 here are the ones of the tester access link PRD. They are
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Tester Access Link and Allowed E-mails | 1 | none | yes | 3/3 | 9/9 | n/a | success | 2026-11-29, b9c98c0 (cycle 4) |
-| RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 3/3 | 0/9 | n/a | in progress | none |
+| RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | implemented | 2026-11-30, 78f6b63 |
 | RF-03 | Test Order Isolation and Cleanup | 3 | RF-02 | no | none | none | none | not started | none |
 
 ## Criteria
@@ -32,3 +32,16 @@ Deviations from the spec (spec not edited):
 - The secret does appear once in the response HTML of the link request itself, inside Next's own bootstrap script (`urlParts`, the requested address echoed back, `Cache-Control: no-store`). It is not rendered content and is not in any later request; it cannot be removed without changing how the link works.
 - The registration POST and the page assets still carry the full address in the same-origin `Referer` header to our own server until the page is left (residual risk already listed in the spec).
 - The database types were first edited by hand and then regenerated with `npm run db:types` after the migration was applied to the local Supabase (with the owner's approval).
+
+### RF-02. Payment-free Test Order
+Last run: 2026-11-30, commit 78f6b63 (implement-feature; not yet checked by verify-feature; lint, typecheck, `next build` ok, unit 433/433, integration 500/500 with questionnaire version 2 published, browser script steps 1 to 6 ok)
+- ✓ 1. Test attempt: "Modo teste: pagamento dispensado" with the loading line, no Pix and no charge (test-order-route.test.ts, test-checkout-view.test.ts, test-order-state.test.ts; browser steps 1 and 2: no QR, no price, no request to the Pix route)
+- ✓ 2. The order is approved without a payment and the real generation starts (test-order-route.test.ts, test-order-sql.test.ts; browser steps 2 and 3: order DELIVERED, is_test true, no payment row, result and PDF stored)
+- ✓ 3. Same scores, styles and structure as a real order, PDF stored (test-order-generation.test.ts)
+- ✓ 4. E-mail to the typed address with the PDF and the subject "[TESTE] ..." (delivery.test.ts, diagnosis-email.test.ts; browser step 4: simulated e-mail file)
+- ✓ 5. A normal attempt keeps the Pix and its order stays unpaid (test-order-route.test.ts, checkout-route.test.ts; browser step 5: Pix shown, one PENDING order with one payment)
+- ✓ 6. Opening the test route by hand for a normal attempt shows the normal checkout and approves nothing (test-order-route.test.ts, test-order-sql.test.ts; browser step 6: 409 NOT_A_TEST)
+- ✓ 7. A repeated approval request approves once and generates once (test-order-route.test.ts, test-order-sql.test.ts; browser step 7 not run)
+- ✓ 8. The payment simulation is off and unused (test-order-guard.test.ts, payment-simulation.test.ts)
+- ✓ 9. Hand-off RF-01 to RF-02: a test registration gets the test order, any other gets a refusal (test-order-handoff.test.ts)
+Soft-fails: browser step 7 (repeat in the same session) and step 8 (error, expired cookie and incomplete states) were not run; the integration suite was not run with questionnaire version 1 published. Gate `schema` (migration 20260101000021) applied to the shared local database with the owner's approval on 2026-11-30.
