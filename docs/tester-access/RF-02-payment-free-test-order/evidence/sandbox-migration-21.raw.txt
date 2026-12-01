@@ -1,0 +1,30 @@
+# raw output, 2026-11-30T19:48Z, commit 5cb6d1a
+$ npm run db:sandbox -- list
+
+(none)
+$ npm run db:sandbox -- create
+
+portifolio_claude_feat_tester_access_rf02 created, 21 migrations applied.
+$ psql: orders.is_test (column, type, default, nullable)
+is_test|boolean|false|NO
+$ psql: triggers on orders
+orders_is_test_immutable
+set_updated_at
+$ psql: functions
+create_test_order(p_attempt uuid, p_amount integer, p_token_hash text)
+forbid_is_test_change()
+forbid_order_is_test_change()
+$ psql: EXECUTE privileges (function, anon, authenticated, service_role)
+create_test_order|f|f|t
+forbid_is_test_change|f|f|t
+forbid_order_is_test_change|f|f|t
+$ psql: delete statement in create_test_order (verbatim, 4 lines)
+37:  delete from public.orders o
+38-   where o.attempt_id = p_attempt and o.status = 'PENDING'
+39-     and not exists (select 1 from public.payments p where p.order_id = o.id);
+40-  if exists (select 1 from public.orders where attempt_id = p_attempt) then
+$ psql: guard that the delete only runs for a test attempt
+17:    raise exception 'NOT_A_TEST_ATTEMPT' using errcode = 'P0001';
+$ npm run db:sandbox -- list (after drop)
+
+(none)

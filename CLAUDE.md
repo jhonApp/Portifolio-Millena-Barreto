@@ -38,8 +38,15 @@ database of the container `supabase_db_Portifolio-Millena-Barreto` (port 54322).
   `npm run db:sandbox -- create` (creates `$CLAUDE_NAMESPACE` and applies `supabase/migrations`), then
   `npm run db:sandbox -- drop` when done. Only databases with the `portifolio_claude_` prefix may be
   created or dropped by an agent.
-- **Never run `supabase db reset`, `db push` or any migration against the shared `postgres` database**
-  from a parallel session without the owner's approval. It resets everyone's data.
+- **Never run `supabase db reset`, `db push` or a destructive migration against the shared `postgres`
+  database** from a parallel session without the owner's approval. It resets everyone's data.
+  Exception, authorized in advance (owner, 2026-11-30): a purely additive migration (create table, add
+  column, function or index) that already passed in the sandbox may be applied to the local shared database
+  with `npx supabase migration up`, followed by `npm run db:types`. Drops, renames, type changes and data
+  rewrites still need the owner.
+- **Two questionnaire versions:** the integration suite must pass with version 1 and with version 2
+  published. Run both (`makeVersionOneLive` in `tests/integration/diagnostico/helpers.ts` restores
+  version 2) whenever no other session is running tests.
 - **Integration tests and browser runs use the shared `postgres` database.** They delete only what they
   create, but `tests/setup/clean-detached-orders.ts` removes every order without an attempt. Do not run
   them while another session is running them. If unsure, ask.
@@ -80,5 +87,9 @@ Do not decide these alone. Report what is needed and wait:
 - Production: `vercel --prod`, promoting a deployment, changing Vercel environment variables, DNS or domains,
   the webhook registration at AbacatePay.
 - Price, consent text, privacy policy text and any other product or legal decision.
-- A migration that drops or rewrites data, or that must run on a database that is not yours.
+- A migration that drops, renames or rewrites data, or that must run on a database that is not local.
+- The `security` gate of `verify-feature` (secrets, authentication, permissions, code that approves an
+  order, log redaction). The owner approves it by typing `approved: security` to the `gate-approver` or to
+  `verify-feature`; it is quoted in `gate-approval.md` for that diff hash. The implementing agent never
+  writes a gate approval line, and no gate is approved by the session that wrote the code.
 - A merge conflict where both sides changed the same logic and the intent is unclear.

@@ -235,14 +235,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "amount_cents": number,"approved_at": string | null,"attempt_id": string | null,"created_at": string,"delivered_at": string | null,"failure_reason": string | null,"generation_attempts": number,"generation_next_at": string | null,"id": string,"status": string,"updated_at": string
+                    "amount_cents": number,"approved_at": string | null,"attempt_id": string | null,"created_at": string,"delivered_at": string | null,"failure_reason": string | null,"generation_attempts": number,"generation_next_at": string | null,"id": string,"is_test": boolean,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"approved_at"?: string | null,"attempt_id"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"failure_reason"?: string | null,"generation_attempts"?: number,"generation_next_at"?: string | null,"id"?: string,"status"?: string,"updated_at"?: string
+                    "amount_cents": number,"approved_at"?: string | null,"attempt_id"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"failure_reason"?: string | null,"generation_attempts"?: number,"generation_next_at"?: string | null,"id"?: string,"is_test"?: boolean,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "amount_cents"?: number,"approved_at"?: string | null,"attempt_id"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"failure_reason"?: string | null,"generation_attempts"?: number,"generation_next_at"?: string | null,"id"?: string,"status"?: string,"updated_at"?: string
+                    "amount_cents"?: number,"approved_at"?: string | null,"attempt_id"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"failure_reason"?: string | null,"generation_attempts"?: number,"generation_next_at"?: string | null,"id"?: string,"is_test"?: boolean,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -488,6 +488,9 @@ isOneToOne: false
                            },
 "create_purchase_attempt":
 { Args: { "p_check_result"?: string,"p_consent_text": string,"p_consent_version": string,"p_email": string,"p_idempotency_key": string,"p_ip_hash": string,"p_is_test"?: boolean,"p_name": string,"p_preference": string,"p_whatsapp": string }; Returns: string
+                           },
+"create_test_order":
+{ Args: { "p_amount": number,"p_attempt": string,"p_token_hash": string }; Returns: Json
                            },
 "erase_customer":
 { Args: { "p_customer": string }; Returns: Json

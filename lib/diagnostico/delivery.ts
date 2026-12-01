@@ -30,7 +30,7 @@ const STUCK_RESULT_MS = 60_000;
 
 /** What the e-mail needs about an order: where to send it and the stored diagnosis. */
 async function loadRecipient(db: Db, orderId: string) {
-  const { data: order, error } = await db.from("orders").select("attempt_id").eq("id", orderId).single();
+  const { data: order, error } = await db.from("orders").select("attempt_id, is_test").eq("id", orderId).single();
   if (error) throw new Error(`delivery: order could not be read: ${error.message}`);
   // An order whose customer was erased (RF-09) has nobody to send to.
   if (!order.attempt_id) throw new Error("delivery: the order has no attempt");
@@ -51,7 +51,7 @@ async function loadRecipient(db: Db, orderId: string) {
   if (resultError) throw new Error(`delivery: result could not be read: ${resultError.message}`);
   const content = diagnosisContentSchema.safeParse(result.content);
   if (!content.success) throw new Error("delivery: the stored diagnosis has an unexpected shape");
-  return { email: customer.email, content: content.data as DiagnosisContent };
+  return { email: customer.email, content: content.data as DiagnosisContent, isTest: order.is_test };
 }
 
 /**
@@ -59,7 +59,7 @@ async function loadRecipient(db: Db, orderId: string) {
  * `token` is the plain access token; without one a new token is minted for the link.
  */
 async function sendDiagnosisEmail(db: Db, orderId: string, token: string | null, deps: DeliveryDeps): Promise<void> {
-  const { email, content } = await loadRecipient(db, orderId);
+  const { email, content, isTest } = await loadRecipient(db, orderId);
   const link = resultLinkUrl(token ?? (await mintResultToken(db, orderId)));
   const resultBlock = content.blocks[0] as unknown as { paragraphs: string[] };
 
@@ -70,6 +70,7 @@ async function sendDiagnosisEmail(db: Db, orderId: string, token: string | null,
     resultText: resultBlock.paragraphs[0],
     link,
     privacyUrl: privacyPolicyUrl(),
+    testMode: isTest,
   });
 
   let attachments: { filename: string; content: Uint8Array }[] | undefined;

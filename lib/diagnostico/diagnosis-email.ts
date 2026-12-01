@@ -2,6 +2,8 @@
 // Colors are the site's tokens (primary #10151f, accent #937dad, white).
 
 export const EMAIL_SUBJECT = "Seu diagnóstico de estilo chegou!";
+// The subject of a test order (tester access): the only difference from a customer's e-mail.
+export const TEST_SUBJECT_PREFIX = "[TESTE] ";
 export const EMAIL_BUTTON = "Ver meu diagnóstico completo";
 export const EMAIL_ATTACHMENT_NAME = "diagnostico-de-estilo.pdf";
 const MAX_RESULT_TEXT = 280;
@@ -34,6 +36,8 @@ export type DiagnosisEmailInput = {
   link: string;
   // The address of the privacy policy (RF-09): shown in the footer of the e-mail when given.
   privacyUrl?: string;
+  // A test order: the subject starts with "[TESTE] ". The body, the title and the PDF do not change.
+  testMode?: boolean;
 };
 
 export function renderDiagnosisEmail(input: DiagnosisEmailInput): { subject: string; html: string; text: string } {
@@ -107,5 +111,5 @@ export function renderDiagnosisEmail(input: DiagnosisEmailInput): { subject: str
     ...(input.privacyUrl ? ["", `Política de Privacidade: ${input.privacyUrl}`] : []),
   ].join("\n");
 
-  return { subject: EMAIL_SUBJECT, html, text };
+  return { subject: input.testMode ? `${TEST_SUBJECT_PREFIX}${EMAIL_SUBJECT}` : EMAIL_SUBJECT, html, text };
 }
