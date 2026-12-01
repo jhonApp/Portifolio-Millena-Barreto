@@ -48,6 +48,26 @@ function answerRow(attemptId: string, fixture: TwoChoiceFixture, position: numbe
 }
 
 describe("attempt_version_outcomes", () => {
+  it("has no row for an attempt marked as a test and keeps the row of a real attempt", async () => {
+    const fixture = await newFixture();
+    const real = await newAttempt();
+    const customer = await createCustomer(db);
+    customerIds.push(customer.id);
+    const { data: test, error } = await db
+      .from("purchase_attempts")
+      .insert({ customer_id: customer.id, delivery_preference: "email", is_test: true })
+      .select()
+      .single();
+    expect(error).toBeNull();
+    await db.from("answers").insert([
+      answerRow(real.id, fixture, 1, "2026-03-01T10:00:00Z"),
+      answerRow(test!.id, fixture, 1, "2026-03-01T10:00:00Z"),
+    ]);
+    await createOrder(db, test!.id, "APPROVED");
+    expect(await outcome(real.id)).toHaveLength(1);
+    expect(await outcome(test!.id)).toHaveLength(0);
+  });
+
   it("has one row per attempt with answers, the version of its first answer and reached_checkout from the orders", async () => {
     const fixture = await newFixture();
     const withAnswers = await newAttempt();

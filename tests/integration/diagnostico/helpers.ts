@@ -4,6 +4,8 @@ import { getDatabaseEnv } from "@/lib/diagnostico/env";
 import type { Database } from "@/lib/diagnostico/database.types";
 import { EmailProviderError, type EmailProvider } from "@/lib/diagnostico/email-provider";
 import { generateDiagnosis } from "@/lib/diagnostico/generation";
+import { DIAGNOSIS_BUCKET, diagnosisPdfPath } from "@/lib/diagnostico/diagnosis-storage";
+import { mintResultToken } from "@/lib/diagnostico/result-token";
 import { type StepSpec, version2Steps } from "../../support/version2-set";
 import { PixGatewayError, type ChargeStatus, type PixCharge, type PixGateway } from "@/lib/diagnostico/pix-gateway";
 
@@ -719,4 +721,58 @@ export async function makeVersionOneLive(db: SupabaseClient<Database>): Promise<
       await db.from("questionnaire_versions").update({ status: row.status, published_at: row.published_at }).eq("id", row.id);
     }
   };
+}
+
+// ---- Tester access RF-03 helpers: aged test data ----
+
+/** Moves the creation time of an attempt back by `hours` (the 72-hour cleanup reads created_at). */
+export async function ageAttempt(db: SupabaseClient<Database>, attemptId: string, hours: number) {
+  const { error } = await db
+    .from("purchase_attempts")
+    .update({ created_at: new Date(Date.now() - hours * 3600_000).toISOString() })
+    .eq("id", attemptId);
+  if (error) throw new Error(`ageAttempt: ${error.message}`);
+}
+
+/**
+ * A test attempt (15 answers, consent) with one test order in the given status. With `records` it also
+ * has a result, a delivery, a result token (the plain `token` is returned) and a stored PDF.
+ * `hoursAgo` ages the attempt. Nothing is a payment: a test order has none.
+ */
+export async function createTestOrderWithRecords(
+  db: SupabaseClient<Database>,
+  options: { status?: "APPROVED" | "PROCESSING" | "DELIVERED" | "FAILED"; hoursAgo?: number; records?: boolean } = {},
+) {
+  const created = await createTestAttemptWithAnswers(db);
+  await db.from("consent_records").insert({
+    attempt_id: created.attemptId,
+    customer_id: created.customerId,
+    consent_text_version: "consent-v1",
+    consent_text: "Autorizo",
+  });
+  const status = options.status ?? "DELIVERED";
+  const { data: order, error } = await db
+    .from("orders")
+    .insert({
+      attempt_id: created.attemptId,
+      amount_cents: 990,
+      status,
+      approved_at: new Date().toISOString(),
+      is_test: true,
+      failure_reason: status === "FAILED" ? "GENERATION_FAILED" : null,
+    })
+    .select()
+    .single();
+  if (error) throw new Error(`createTestOrderWithRecords: ${error.message}`);
+  let token: string | null = null;
+  if (options.records !== false) {
+    await addDiagnosisRecords(db, order.id);
+    token = await mintResultToken(db, order.id);
+    const { error: uploadError } = await db.storage
+      .from(DIAGNOSIS_BUCKET)
+      .upload(diagnosisPdfPath(order.id), new TextEncoder().encode("%PDF-1.4 fake"), { contentType: "application/pdf", upsert: true });
+    if (uploadError) throw new Error(`createTestOrderWithRecords: ${uploadError.message}`);
+  }
+  if (options.hoursAgo !== undefined) await ageAttempt(db, created.attemptId, options.hoursAgo);
+  return { ...created, orderId: order.id, token };
 }
