@@ -43,7 +43,11 @@ export const DELETION_REQUESTS_PER_EMAIL_PER_HOUR = 3;
 export const DELETION_REQUESTS_PER_IP_PER_HOUR = 10;
 export const DELETION_CONFIRMS_PER_IP_PER_HOUR = 20;
 // The daily job stops each step at these sizes so a run stays inside the 60 s limit.
-export const RETENTION_BATCH = { requests: 20, notices: 20, attempts: 100, customers: 50, testerChecks: 500 } as const;
+export const RETENTION_BATCH = { requests: 20, notices: 20, attempts: 100, customers: 50, testerChecks: 500, testAttempts: 100 } as const;
+// Tester access (RF-03): the data of a test attempt is deleted this long after the attempt was created.
+// An order still being generated or delivered is waited for, but only for the grace period.
+export const TEST_DATA_RETENTION_HOURS = 72;
+export const TEST_DATA_GRACE_HOURS = 24;
 // Expired and never confirmed deletion requests keep an e-mail address: they are removed after this long.
 export const STALE_DELETION_REQUEST_DAYS = 7;
 
