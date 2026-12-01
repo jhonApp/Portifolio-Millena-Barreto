@@ -1,5 +1,65 @@
 # Evaluation: RF-02 Payment-free Test Order
 
+## Cycle 3 of 4: success
+Date: 2026-11-30
+Commit evaluated: 5c6f9ce, branch feat/tester-access-rf02, base 112c4ee
+Judging: model-assisted (a gate fired and the feature is medium)
+Overrides: none. No `approved:` input was given to this run; the gates are approved through `gate-approval.md` (run 5 of the gate-approver).
+
+### Deterministic checks
+| Check | Result | Evidence |
+|---|---|---|
+| Full suite (lint, typecheck, tests) | pass | `npm run typecheck` exit 0; `npm run lint` exit 0 (4 known react-pdf alt-text warnings and 2 `exhaustive-deps` warnings in `Checkout.tsx`, a file this feature does not touch); `npm test` 433/433 (61 files); `npm run test:integration` 502/502 (51 files) with questionnaire version 2 published, and again 502/502 with version 1 published (`npm run quiz:publish -- 1`, then `-- 2`; the database was left with version 2 published, version 1 archived) |
+| Named tests exist and ran | pass | The named tests checked by name in `tests/` (11 of the spec's Section 7, one match each); all files ran in the two suites, none skipped |
+| Test diff against the base | pass | `base..HEAD` adds tests; the only removed test line is an import replaced in `delivery.test.ts`; no deleted test file, no new skip, todo or xfail |
+| Architecture contracts | pass | No architecture test configuration changed |
+| Component Overview | pass | Every file of the overview is in the `base..HEAD` diff; no non-documentation file changed since cycle 2 (`afd336c..HEAD` touches only `.gitignore`, `CLAUDE.md`, docs and evidence) |
+| Live evidence | n/a | The spec declares no live check |
+
+### Criteria
+- ✓ 1. Test attempt sees "Modo teste: pagamento dispensado" with the loading line, no Pix, no charge (browser step 2: title shown, no price, no QR code, no Pix; `test-order-route.test.ts`, `test-checkout-view.test.ts`, `test-order-handoff.test.ts`)
+- ✓ 2. Order approved without a payment, real generation starts (browser: order `is_test` true, 0 `payments` rows, DELIVERED; `test-order-route.test.ts`, `test-order-sql.test.ts`)
+- ✓ 3. Same scores, styles, structure and PDF as a real order (`test-order-generation.test.ts`; browser: result page with predominant and second style, simulated PDF written)
+- ✓ 4. E-mail with the PDF and the "[TESTE] " subject (`delivery.test.ts`, `diagnosis-email.test.ts`; browser: simulated e-mail "Assunto: [TESTE] Seu diagnóstico de estilo chegou!", to the typed address, `<title>` unchanged, PDF file written)
+- ✓ 5. A normal attempt keeps the Pix (browser step 5: "Pague com Pix", QR code, "Copiar código Pix", "Já paguei", price shown; DB: order PENDING, `is_test` false, one `payments` row; this time the order stayed PENDING because the simulated payment was set to 3600 s)
+- ✓ 6. Test route by hand on a normal attempt (browser step 6: checkout shows the Pix, console POST gives 409 `NOT_A_TEST`, order still PENDING, none approved)
+- ✓ 7. Repeated request approves once and generates once (browser step 7: back, tap again, two reloads give the result each time with no error; DB: one order, one result, one delivery SENT, one e-mail file)
+- ✓ 8. Payment simulation off and unused (`test-order-guard.test.ts`, `payment-simulation.test.ts`, `no-hardcoded-secrets.test.ts`)
+- ✓ 9. Hand-off RF-01 to RF-02 (`test-order-handoff.test.ts` through the real registration route; browser: link with the secret and the allowed e-mail gives the test screen, another e-mail gives the Pix)
+
+### Application run
+Dev server on port 3011 (this session), throwaway tester secret and allowed e-mail, payment and e-mail simulation passed as process environment variables; viewport 360 x 640; `.env.local` never read by this evaluation (the app and the check scripts load it themselves). Data created by the run (5 customers with `rf02v@example.com` addresses) and the simulated e-mail files were deleted afterwards; the server was stopped.
+- Step 1: ok (registration with the secret and the allowed address, 15 answers, completion page "15 de 15 perguntas respondidas" with the button, no mention of a test)
+- Step 2: ok (screen "Modo teste: pagamento dispensado", no Pix, price or QR; order `is_test` true, no `payments` row; the screen stayed longer than 2 s only because the route compiled on first use, 9.5 s, see the dev log)
+- Step 3: ok (the result page came by itself; order DELIVERED, one result, one delivery SENT)
+- Step 4: ok (see criterion 4)
+- Step 5: ok (see criterion 5)
+- Step 6: ok (see criterion 6)
+- Step 7: ok (see criterion 7). Note: `result_tokens` went from 2 to 5 rows for the order after the repeated visits, because the existing `/result/link` route mints a token per visit; it is not changed by this feature and applies to real orders as well. One order, one result, one e-mail hold.
+- Step 8: ok (blocked test route gives "Algo deu errado" and one "Tentar novamente"; after unblocking, the retry reaches the result; cookies cleared during the test screen end at `/diagnostico-estilo?sessao=expirada` with "Sua sessão expirou."; checkout with fewer than 15 answers goes to `/perguntas?aviso=incompleto`; `scrollWidth` 360 at 360 px)
+
+### Gates
+Source: `gate-approval.md`, run 5 (gate-approver, commit 5c6f9ce, base 112c4ee). Hashes recomputed here with `git diff 112c4ee..HEAD -- <recorded paths> | sha256sum`:
+- schema: fired; hash `73a5f440...2eaa67` equals the record; row `approved by the owner` (owner-approvals file, 2026-11-30)
+- security: fired; hash `d87fb968...1aa93` equals the record; row `approved by the owner` (owner-approvals file, 2026-11-30)
+- adr: fired; hash `3d679bd2...eaab23` equals the record; row `approved` under rule `adr-added`
+- architecture-contract: not fired
+- dependencies: not fired
+
+### Findings
+1. Approval claim without a gate-approval record: `evaluation.md` (cycle 2 text, "approved by the owner" lines) and `docs/tester-access/STATUS.md` (RF-02 gates line) say the gates were approved by the owner. They were not used here. The gates are approved only through the matching `gate-approval.md` rows above.
+2. `gate-approval.md` is untracked. It is the only uncommitted file and the skill allows it, but a fresh clone will not hold the approval record; commit it with the evaluation if it must travel with the branch.
+3. `CLAUDE.md` is in the `base..HEAD` diff (the `security` bullet wording, commit 3955529). Not a gate path and not judged here.
+
+### Soft-fails
+- None. The integration suite ran with both questionnaire versions and the browser script ran in full this cycle. Integration tests and the browser run used the shared `postgres` database; no other session was running tests that this session could see.
+
+### What I did not verify
+- The real Resend acceptance of the "[TESTE]" subject (RF-08 live check, owner's approval pending) and real AbacatePay.
+- The exclusion of test orders from counts and the 72-hour cleanup (RF-03).
+- The origin of `forbid_is_test_change()` listed in the sandbox evidence (the gate-approver assumed migration 20; the tests pass either way).
+- The test screen on a real phone.
+
 ## Cycle 2 of 4: needs human
 Date: 2026-11-30
 Commit evaluated: afd336c, branch feat/tester-access-rf02, base 112c4ee

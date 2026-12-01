@@ -7,7 +7,7 @@ The IDs RF-01 to RF-03 here are the ones of the tester access link PRD. They are
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Tester Access Link and Allowed E-mails | 1 | none | yes | 3/3 | 9/9 | n/a | success | 2026-11-29, b9c98c0 (cycle 4) |
-| RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | needs human | 2026-11-30, afd336c (cycle 2) |
+| RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | success | 2026-11-30, 5c6f9ce (cycle 3) |
 | RF-03 | Test Order Isolation and Cleanup | 3 | RF-02 | no | none | none | none | not started | none |
 
 ## Criteria
@@ -34,7 +34,7 @@ Deviations from the spec (spec not edited):
 - The database types were first edited by hand and then regenerated with `npm run db:types` after the migration was applied to the local Supabase (with the owner's approval).
 
 ### RF-02. Payment-free Test Order
-Last run: 2026-11-30, commit afd336c (verify-feature, cycle 2 of 4: needs human; typecheck, lint, unit 433/433, integration 502/502 with questionnaire version 2 published, browser script steps 1 to 8 ok; open: integration with questionnaire version 1 not run, see evaluation.md)
+Last run: 2026-11-30, commit 5c6f9ce (verify-feature, cycle 3 of 4: success; typecheck, lint, unit 433/433, integration 502/502 with questionnaire version 2 published and again with version 1 published, browser script steps 1 to 8 ok, all 9 criteria ✓, gates approved through gate-approval.md run 5)
 - ✓ 1. Test screen instead of the Pix (browser step 2; test-order-route.test.ts, test-checkout-view.test.ts, page-decision tests in test-order-handoff.test.ts)
 - ✓ 2. Order approved without a payment, real generation starts (test-order-route.test.ts, test-order-sql.test.ts; browser steps 2 and 3)
 - ✓ 3. Same scores, styles, structure and PDF as a real order (test-order-generation.test.ts; browser step 3)
@@ -44,4 +44,4 @@ Last run: 2026-11-30, commit afd336c (verify-feature, cycle 2 of 4: needs human;
 - ✓ 7. Repeated request approves once and generates once (browser step 7; route and SQL tests)
 - ✓ 8. Payment simulation off and unused (test-order-guard.test.ts, payment-simulation.test.ts)
 - ✓ 9. Hand-off RF-01 to RF-02 (test-order-handoff.test.ts; browser: link with secret and allowed e-mail gives the test screen)
-Gates: `schema`, `security` and `adr` fired, all approved by the owner on 2026-11-30 (`approved:` inputs to this run, recorded in evaluation.md). Soft-fail: the integration suite was not run with questionnaire version 1 published (switching the shared database was denied by the permission system); this blocks `success`. Also: `CLAUDE.md` was modified in the working tree during the run by something other than the evaluator.
+Gates: `schema` and `security` approved by the owner (owner-approvals file, 2026-11-30) and `adr` by rule `adr-added`, all recorded in `gate-approval.md` run 5 with diff hashes that match. No soft-fail. Not verified: real Resend and AbacatePay (live checks pending the owner), RF-03 counts and cleanup.
