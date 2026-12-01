@@ -8,7 +8,7 @@ The IDs RF-01 to RF-03 here are the ones of the tester access link PRD. They are
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Tester Access Link and Allowed E-mails | 1 | none | yes | 3/3 | 9/9 | n/a | success | 2026-11-29, b9c98c0 (cycle 4) |
 | RF-02 | Payment-free Test Order | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | success | 2026-11-30, 5c6f9ce (cycle 3) |
-| RF-03 | Test Order Isolation and Cleanup | 3 | RF-02 | yes | 3/3 | 0/9 | n/a | in progress | none |
+| RF-03 | Test Order Isolation and Cleanup | 3 | RF-02 | yes | 3/3 | 9/9 | n/a | implemented | 2026-11-30, d2379cc |
 
 ## Criteria
 
@@ -45,3 +45,17 @@ Last run: 2026-11-30, commit 5c6f9ce (verify-feature, cycle 3 of 4: success; typ
 - ✓ 8. Payment simulation off and unused (test-order-guard.test.ts, payment-simulation.test.ts)
 - ✓ 9. Hand-off RF-01 to RF-02 (test-order-handoff.test.ts; browser: link with secret and allowed e-mail gives the test screen)
 Gates: `schema` and `security` approved by the owner (owner-approvals file, 2026-11-30) and `adr` by rule `adr-added`, all recorded in `gate-approval.md` run 5 with diff hashes that match. No soft-fail. Not verified: real Resend and AbacatePay (live checks pending the owner), RF-03 counts and cleanup.
+
+### RF-03. Test Order Isolation and Cleanup
+Last run: 2026-11-30, commit d2379cc (implement-feature: typecheck clean, lint no new warnings, unit 448/448, integration 540/540 with questionnaire version 2 published and again with version 1 published (version 2 restored), browser script steps 1 to 7 ok, all 9 criteria ✓; not yet checked by verify-feature)
+- ✓ 1. Version comparison counts only the real attempt (test-isolation-counts.test.ts, attempt-version-outcomes.test.ts, test-isolation-sql.test.ts; browser step 2: figures unchanged, test attempt not in the view)
+- ✓ 2. Test order counts 0 orders and R$ 0,00 (test-isolation-counts.test.ts, test-isolation-sql.test.ts, sales-views-guard.test.ts)
+- ✓ 3. Attempt, customer, answers, order, diagnosis, PDF, tokens and deliveries deleted after 72 h (test-cleanup.test.ts, test-isolation-sql.test.ts; browser step 3)
+- ✓ 4. Real attempt not deleted, nor a test attempt with a paid order (test-cleanup.test.ts, test-isolation-sql.test.ts; browser step 6)
+- ✓ 5. Customer with a test and a real attempt keeps the customer and the real attempt (test-cleanup.test.ts, test-isolation-sql.test.ts; integration only, the product cannot produce it)
+- ✓ 6. 71 hours is not deleted, 73 hours is (test-cleanup.test.ts; browser step 5)
+- ✓ 7. Deleted order's result link shows the expired message (test-cleanup.test.ts; browser steps 4 and 5)
+- ✓ 8. Counts recorded without content (test-cleanup.test.ts, retention-job.test.ts, test-data-cleanup.test.ts; browser steps 3 and 7)
+- ✓ 9. Hand-off RF-02 to RF-03 (test-isolation-handoff.test.ts: real RF-01 and RF-02 routes, a real order beside it)
+Gates expected for `gate-approver`: `schema` (the migration replaces an existing view; applied to the shared database with the owner's approval of 2026-11-30), `security` (functions that delete data, revoked privileges) and `adr` (ADR 0002 written).
+Deviations from the spec (spec not edited): a third SQL function `test_data_due_attempts` holds the selection rules for both the plan and the purge (the spec described the conditions written twice); `runRetention` takes an optional `testData` dependency so a test can make the PDF removal fail; the module records automation errors through a guard because `recordAutomationError` throws when the insert rejects. Not run by the implementer: real Resend and AbacatePay (not used by this feature). Left as found: a questionnaire version 133245 fixture row in the shared database is counted by `quiz:compare` (not created by this run).
