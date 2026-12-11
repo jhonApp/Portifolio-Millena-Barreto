@@ -31,6 +31,8 @@ export const GENERATION_RETRY_DELAYS_SECONDS = [30, 120, 600] as const;
 export const RESULT_TOKEN_DAYS = 30;
 export const MAX_DELIVERY_ATTEMPTS = 4;
 export const DELIVERY_RETRY_DELAYS_SECONDS = [60, 300, 900] as const;
+// The diagnosis PDF must fit the 2 MB limit of the `diagnostics` bucket (RF-04 of the PDF gallery).
+export const DIAGNOSIS_PDF_MAX_BYTES = 2 * 1024 * 1024;
 // A signed link to the PDF stays valid this long.
 export const PDF_SIGNED_URL_SECONDS = 300;
 

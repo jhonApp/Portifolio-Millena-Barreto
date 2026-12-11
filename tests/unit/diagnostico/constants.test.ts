@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DIAGNOSIS_PDF_MAX_BYTES,
   DELETION_CONFIRMS_PER_IP_PER_HOUR,
   DELETION_LINK_HOURS,
   DELETION_REQUESTS_PER_EMAIL_PER_HOUR,
@@ -52,5 +53,9 @@ describe("shared constants", () => {
 
   it("the test attempts batch is 100", () => {
     expect(RETENTION_BATCH.testAttempts).toBe(100);
+  });
+
+  it("the PDF size limit is 2 MB", () => {
+    expect(DIAGNOSIS_PDF_MAX_BYTES).toBe(2 * 1024 * 1024);
   });
 });
