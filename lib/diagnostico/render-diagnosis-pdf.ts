@@ -2,6 +2,7 @@ import "server-only";
 import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { DiagnosisDocument, registerPdfFonts } from "./diagnosis-pdf";
+import { selectGallery, type GallerySelection } from "./pdf-gallery-selection";
 import type { DiagnosisContent } from "./schemas/diagnosis-content";
 
 export const PDF_RENDER_TIMEOUT_MS = 10_000;
@@ -10,6 +11,17 @@ export class PdfRenderError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "PdfRenderError";
+  }
+}
+
+/** The photos of this diagnosis, or null: no attempt, gallery switched off, or a selection that failed. */
+function chooseGallery(content: DiagnosisContent, attemptId: string | undefined, enabled: boolean | undefined): GallerySelection | null {
+  if (!attemptId || enabled === false) return null;
+  try {
+    return selectGallery({ attemptId, predominant: content.predominant.style, secondary: content.secondary.style });
+  } catch {
+    console.warn("pdf gallery: selection failed, rendering without the gallery");
+    return null;
   }
 }
 
@@ -24,6 +36,12 @@ export async function renderDiagnosisPdf(
     customerName?: string;
     /** Folder of the light image copies (tests only; the default is assets/pdf-images). */
     imagesDir?: string;
+    /** With it (and `gallery` not false) the gallery photos of this attempt are chosen and drawn. */
+    attemptId?: string;
+    /** Default true; false renders the PDF without the gallery rows. */
+    gallery?: boolean;
+    /** Folder of the gallery light copies (tests only; the default is assets/pdf-gallery). */
+    galleryDir?: string;
     /** Replaces the library renderer (tests only: a renderer that never finishes proves the limit). */
     renderer?: (element: unknown) => Promise<Uint8Array>;
   } = {},
@@ -36,10 +54,13 @@ export async function renderDiagnosisPdf(
     timer = setTimeout(() => reject(new PdfRenderError("the PDF render exceeded the time limit")), timeoutMs);
   });
   try {
+    const gallery = chooseGallery(content, options.attemptId, options.gallery);
     const element = createElement(DiagnosisDocument, {
       content,
       customerName: options.customerName ?? content.customer.firstName,
       ...(options.imagesDir ? { imagesDir: options.imagesDir } : {}),
+      ...(gallery ? { gallery } : {}),
+      ...(options.galleryDir ? { galleryDir: options.galleryDir } : {}),
     });
     // renderToBuffer takes the document element; the cast keeps the library types out of our code.
     // The limit protects against a render that stalls; layout work itself is synchronous.

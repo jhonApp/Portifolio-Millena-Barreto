@@ -11,6 +11,7 @@ import { assertOrderApproved, OrderNotApprovedError } from "./order-guard";
 import { recordAutomationError } from "./automation-errors";
 import { getScoredAnswers, getScoringRules } from "./question-bank";
 import type { DiagnosisContent } from "./schemas/diagnosis-content";
+import { renderWithGalleryFallback } from "./render-with-gallery-fallback";
 import { EXPECTED_ANSWERS, ScoringError, scoreAnswers } from "./scoring";
 
 type Db = SupabaseClient<Database>;
@@ -39,7 +40,10 @@ export class GenerationError extends Error {
 
 /** The collaborators of a run. Tests replace them to produce failures; production uses the defaults. */
 export type GenerationDeps = {
-  renderPdf?: (content: DiagnosisContent, options: { customerName: string }) => Promise<Uint8Array>;
+  renderPdf?: (
+    content: DiagnosisContent,
+    options: { customerName: string; attemptId: string; gallery?: boolean },
+  ) => Promise<Uint8Array>;
   uploadPdf?: (db: Db, orderId: string, bytes: Uint8Array) => Promise<string>;
   onDiagnosisReady?: (orderId: string, token: string | null) => Promise<void>;
 };
@@ -52,7 +56,12 @@ const STEP_BY_CODE: Record<GenerationErrorCode, string> = {
   UNEXPECTED: "GENERATE",
 };
 
-async function defaultRenderPdf(content: DiagnosisContent, options: { customerName: string }): Promise<Uint8Array> {
+const GALLERY_REMOVED_MESSAGE = "Gallery removed to fit the size limit.";
+
+async function defaultRenderPdf(
+  content: DiagnosisContent,
+  options: { customerName: string; attemptId: string; gallery?: boolean },
+): Promise<Uint8Array> {
   // Loaded on demand: the routes that only approve payments do not pay for the PDF library.
   const { renderDiagnosisPdf } = await import("./render-diagnosis-pdf");
   return renderDiagnosisPdf(content, options);
@@ -80,6 +89,20 @@ async function loadCustomer(db: Db, orderId: string) {
     name: customer.name,
     deliveryPreference: attempt.delivery_preference as DeliveryPreference,
   };
+}
+
+/**
+ * True when an earlier run of this order failed while rendering: the next attempt leaves the gallery
+ * out, so the failure does not repeat itself. The "Gallery removed" record is not a failure.
+ */
+async function renderFailedBefore(db: Db, orderId: string): Promise<boolean> {
+  const { count, error } = await db
+    .from("automation_errors")
+    .select("id", { count: "exact", head: true })
+    .eq("order_id", orderId)
+    .eq("step", "RENDER_PDF")
+    .neq("message", GALLERY_REMOVED_MESSAGE);
+  return !error && (count ?? 0) > 0;
 }
 
 /** The work of one claimed run. Throws GenerationError on any failure. */
@@ -119,10 +142,22 @@ async function runGeneration(db: Db, orderId: string, deps: GenerationDeps): Pro
     throw new GenerationError("UNEXPECTED", error instanceof Error ? error.message : "composition failed");
   }
 
-  // 3. Render the PDF.
+  // 3. Render the PDF with the gallery; over the size limit it is rendered again without it.
   let bytes: Uint8Array;
   try {
-    bytes = await (deps.renderPdf ?? defaultRenderPdf)(content, { customerName: name });
+    const render = deps.renderPdf ?? defaultRenderPdf;
+    if (await renderFailedBefore(db, orderId)) {
+      bytes = await render(content, { customerName: name, attemptId, gallery: false });
+    } else {
+      bytes = await renderWithGalleryFallback(
+        (gallery) => render(content, { customerName: name, attemptId, gallery }),
+        (size) =>
+          recordAutomationError(db, orderId, "RENDER_PDF", GALLERY_REMOVED_MESSAGE, {
+            style: content.predominant.style,
+            size,
+          }),
+      );
+    }
   } catch (error) {
     throw new GenerationError("RENDER_PDF", error instanceof Error ? error.message : "render failed");
   }

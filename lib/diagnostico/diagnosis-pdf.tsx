@@ -3,6 +3,8 @@ import path from "node:path";
 import { Document, Font, Image, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { CONSULTANCY_CTA } from "./consultancy-cta";
 import { STYLES, STYLE_LABELS, type Style } from "./constants";
+import { loadGalleryPhotos, type LoadedPhoto } from "./pdf-gallery-photos";
+import type { GallerySelection } from "./pdf-gallery-selection";
 import { PDF_IMAGE_FILES } from "./pdf-image-files";
 import type { DiagnosisContent } from "./schemas/diagnosis-content";
 
@@ -35,16 +37,16 @@ export function pdfStyleImage(style: Style, dir: string = defaultImagesDir()): s
   return null;
 }
 
-/** The optional photo of pieces or accessories of a style (<style>-pecas.jpg, <style>-acessorios.jpg); null until the owner sends it. */
-export function pdfSlotImage(style: Style, slot: "pecas" | "acessorios", dir: string = defaultImagesDir()): string | null {
-  const file = path.join(dir, `${style}-${slot}.jpg`);
-  return existsSync(file) ? file : null;
-}
-
 function defaultImagesDir(): string {
   // The folder is built from a function result so the file tracer cannot see a whole directory
   // and pack all of it; next.config.mjs lists the files that are really read (RF-02).
   return path.join(process.cwd(), ...imagesFolderSegments());
+}
+
+function defaultGalleryDir(): string {
+  // Built from a function result, like the images folder, so the tracer does not pack the whole tree;
+  // next.config.mjs includes the gallery files explicitly (RF-02).
+  return path.join(process.cwd(), ...galleryFolderSegments());
 }
 
 /** The bytes are passed, not the path: a Windows path is read as a URL by the image loader. */
@@ -94,8 +96,10 @@ const styles = StyleSheet.create({
   thumbImage: { width: 130, height: 200, objectFit: "cover", borderRadius: 4 },
   thumbCaption: { fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: PDF_COLORS.accent, fontWeight: 600, marginTop: 6 },
   thumbName: { fontFamily: "Bebas Neue", fontSize: 22, color: PDF_COLORS.primary, lineHeight: 1.1 },
-  slotRow: { flexDirection: "row", alignItems: "flex-start" },
-  slotImage: { width: 140, height: 210, objectFit: "cover", borderRadius: 4, marginLeft: 20 },
+  galleryRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 18 },
+  galleryLook: { width: 150, height: 225, objectFit: "cover", borderRadius: 4 },
+  galleryAccessory: { width: 150, height: 190, objectFit: "cover", borderRadius: 4 },
+  galleryGap: { marginLeft: 14 },
   styleImage: { width: 190, height: 330, objectFit: "cover", borderRadius: 4, marginRight: 22 },
   styleText: { flex: 1 },
   strong: { fontWeight: 600, color: PDF_COLORS.primary },
@@ -150,15 +154,18 @@ function StyleBody({ style, text, dir }: { style: Style; text: string; dir: stri
   );
 }
 
-/** A list with the photo of a slot beside it when the file exists. */
-function ListWithSlot({ items, image }: { items: string[]; image: string | null }) {
-  if (!image) return <List items={items} />;
+/** A row of gallery photos (150 pt wide, 14 pt apart). It is kept together on its page; an empty list draws nothing. */
+function GalleryRow({ photos, kind }: { photos: LoadedPhoto[]; kind: "look" | "accessory" }) {
+  if (!photos.length) return null;
   return (
-    <View style={styles.slotRow}>
-      <View style={styles.styleText}>
-        <List items={items} />
-      </View>
-      <Image src={imageSource(image)} style={styles.slotImage} />
+    <View style={styles.galleryRow} wrap={false}>
+      {photos.map((photo, index) => (
+        <Image
+          key={photo.image.file}
+          src={{ data: photo.data, format: "jpg" }}
+          style={index === 0 ? (kind === "look" ? styles.galleryLook : styles.galleryAccessory) : [kind === "look" ? styles.galleryLook : styles.galleryAccessory, styles.galleryGap]}
+        />
+      ))}
     </View>
   );
 }
@@ -184,10 +191,16 @@ export function DiagnosisDocument({
   content,
   customerName,
   imagesDir = defaultImagesDir(),
+  gallery = null,
+  galleryDir = defaultGalleryDir(),
 }: {
   content: DiagnosisContent;
   customerName: string;
   imagesDir?: string;
+  /** The photos chosen for this diagnosis (RF-03); null or empty lists draw nothing. */
+  gallery?: GallerySelection | null;
+  /** Where the gallery light copies are read from (tests only; the default is assets/pdf-gallery). */
+  galleryDir?: string;
 }) {
   const [result, pieces, accessories, guidance] = content.blocks as unknown as [
     BlockWithParagraphs,
@@ -196,6 +209,13 @@ export function DiagnosisDocument({
     BlockWithParagraphs,
   ];
   const coverImage = pdfStyleImage(content.predominant.style, imagesDir);
+  const photos = gallery
+    ? loadGalleryPhotos(gallery, galleryDir, (image) => {
+        // Style and file only: nothing that identifies the customer, the order or the attempt.
+        const { style, file } = image;
+        console.warn("pdf gallery: photo skipped", style, file);
+      })
+    : null;
   const ordered = [...STYLES].sort((a, b) => content.percentages[b] - content.percentages[a]);
 
   return (
@@ -274,7 +294,8 @@ export function DiagnosisDocument({
         <Text style={styles.heading}>{PART_TITLES.pieces}</Text>
         <View style={styles.rule} />
         <Text style={styles.paragraph}>{pieces.intro}</Text>
-        <ListWithSlot items={pieces.items} image={pdfSlotImage(content.predominant.style, "pecas", imagesDir)} />
+        <List items={pieces.items} />
+        {photos ? <GalleryRow photos={photos.predominantLooks} kind="look" /> : null}
       </Page>
 
       {/* 6. Outfit combinations (and the accessories) */}
@@ -284,7 +305,8 @@ export function DiagnosisDocument({
         <Text style={styles.paragraph}>{result.paragraphs[2]}</Text>
         <Text style={styles.subheading}>Acessórios e complementos</Text>
         <Text style={styles.paragraph}>{accessories.intro}</Text>
-        <ListWithSlot items={accessories.items} image={pdfSlotImage(content.predominant.style, "acessorios", imagesDir)} />
+        <List items={accessories.items} />
+        {photos ? <GalleryRow photos={photos.predominantAccessories} kind="accessory" /> : null}
       </Page>
 
       {/* 7. Practical guidance */}
@@ -292,6 +314,12 @@ export function DiagnosisDocument({
         <Text style={styles.heading}>{PART_TITLES.guidance}</Text>
         <View style={styles.rule} />
         <Text style={styles.paragraph}>{guidance.paragraphs[0]}</Text>
+        {photos && photos.secondaryLooks.length ? (
+          <View wrap={false}>
+            <Text style={styles.subheading}>Para se inspirar também: {content.secondary.label}</Text>
+            <GalleryRow photos={photos.secondaryLooks} kind="look" />
+          </View>
+        ) : null}
       </Page>
 
       {/* 8. Closing page with the visual signature */}
@@ -324,4 +352,8 @@ export function DiagnosisDocument({
 
 function imagesFolderSegments(): string[] {
   return ["assets", "pdf-images"];
+}
+
+function galleryFolderSegments(): string[] {
+  return ["assets", "pdf-gallery"];
 }

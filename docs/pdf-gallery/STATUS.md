@@ -9,7 +9,7 @@ The IDs RF-01 to RF-04 here are the ones of the PDF gallery PRD. They are not th
 | RF-01 | Gallery Preparation Script and Manifest | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-11 @ 051b150 |
 | RF-02 | Gallery Images in the Deployed Functions | 2 | RF-01 | yes | 2/2 | 5/5 | n/a | success | 2026-12-11 @ b8bc2f1 |
 | RF-03 | Result-based Image Selection | 2 | RF-01 | yes | 3/3 | 8/8 | n/a | success | 2026-12-11 @ 7fafed0 |
-| RF-04 | Gallery Pages in the Diagnosis PDF | 3 | RF-01, RF-02, RF-03 | yes | 0/4 | 0/11 | n/a | spec ready | none |
+| RF-04 | Gallery Pages in the Diagnosis PDF | 3 | RF-01, RF-02, RF-03 | yes | 4/4 | 11/11 | n/a | success | 2026-12-11 @ e633d2b |
 
 ## Criteria
 
@@ -46,4 +46,15 @@ Verified 2026-12-11 at 7fafed0 (verify-feature, cycle 2).
 - ✓ Hand-off RF-01 to RF-03 on the real PDF_GALLERY (0.34 s alone; full `npm test` green twice)
 
 ### RF-04. Gallery Pages in the Diagnosis PDF
-Not run yet. Spec and plan written 2026-12-11 against the PRD and the shared contract of `docs/research.md`.
+Verified 2026-12-11 at e633d2b (verify-feature, cycle 1). Integration suite 543 passed with questionnaire versions 2 and 1; version 2 restored. Local build trace ok. The look of the PDF by eye is not verified.
+- ✓ AC-1. Tradicional/Romantico: 3 + 3 + 2 photos and title in 8 pages (pdf-gallery-pages.test.ts)
+- ✓ AC-2. Worst case 8 pages, at most 1.5 MB, within 10 s (measured 1,037,199 bytes, 1.2 s)
+- ✓ AC-3. Style without images gives the PDF of before
+- ✓ AC-4. Criativo: no accessory row
+- ✓ AC-5. Same attempt, same photos
+- ✓ AC-6. Missing photo skipped, logged with style and file only
+- ✓ AC-7. Unreadable row not drawn; non-JPEG counts as unreadable
+- ✓ AC-8. Unit fallback test and generation.test.ts (record and stored file) pass
+- ✓ AC-9. Pages 1-4 and 8 unchanged, no new font or color
+- ✓ AC-10. generation-pdf.test.ts passes with questionnaire versions 1 and 2
+- ✓ Hand-off RF-03 to RF-04: render hand-off and stored-PDF test pass
