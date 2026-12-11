@@ -5,9 +5,10 @@
 // Exit 0: every gate passed. Exit 1: at least one failed (the global hook turns that into the
 // blocking exit 2). Every gate runs, so the agent sees all concrete errors at once.
 //
-// Baseline (2026-11-28): `tsc` is clean, `next lint` has 4 jsx-a11y/alt-text warnings that are false
-// positives (react-pdf <Image> has no alt prop), so lint blocks on errors only, not on warnings.
-// Raise it to `--max-warnings 0` after those 4 are silenced.
+// Baseline (2026-12-11): `tsc` is clean. `next lint` has 6 known warnings: 4 jsx-a11y/alt-text (false
+// positives, react-pdf <Image> has no alt prop) and 2 react-hooks/exhaustive-deps in Checkout.tsx.
+// The ceiling lives in the `lint` script of package.json (`--max-warnings 6`), so this gate and the CI
+// run the same command. A new warning fails; lower the number when a known one is fixed.
 //
 // Unit tests run only for files changed against the default branch, so a turn that touches one
 // module does not pay for the whole suite (about 70 s). Set GATES_FULL=1 to run all of them.
@@ -35,7 +36,7 @@ const unitArgs =
 
 const GATES = [
   { name: "types", cmd: "npx", args: ["tsc", "--noEmit"] },
-  { name: "lint", cmd: "npx", args: ["next", "lint"] },
+  { name: "lint", cmd: "npm", args: ["run", "lint"] },
   { name: "unit tests", cmd: "npx", args: unitArgs },
 ];
 
