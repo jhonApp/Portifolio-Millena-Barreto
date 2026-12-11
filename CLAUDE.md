@@ -11,7 +11,7 @@ this file only adds what is specific to the project.
 | Task | Command |
 |---|---|
 | Types | `npm run typecheck` |
-| Lint | `npm run lint` (4 known `jsx-a11y/alt-text` warnings from react-pdf `<Image>`; ignore those, no new ones) |
+| Lint | `npm run lint` (6 known warnings: 4 `jsx-a11y/alt-text` from react-pdf `<Image>` and 2 `exhaustive-deps` in `Checkout.tsx`; the script fails above 6, so a new warning blocks. Lower `--max-warnings` in `package.json` when one is fixed) |
 | Unit tests (about 70 s, no database) | `npm test` |
 | Integration tests (need the local Supabase) | `npm run test:integration` |
 | Live tests (real provider calls) | `npm run test:live`. **Never run without the owner's approval.** |

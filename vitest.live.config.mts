@@ -13,6 +13,8 @@ export default defineConfig({
   oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
+    // threads and forks fail on Vitest 5.1 + Node 24 (same pool as the other configs).
+    pool: "vmThreads",
     include: ["tests/live/**/*.live.test.ts"],
     setupFiles: ["tests/setup/load-env.ts"],
     testTimeout: 30000,
