@@ -7,7 +7,7 @@ The IDs RF-01 to RF-04 here are the ones of the PDF gallery PRD. They are not th
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Gallery Preparation Script and Manifest | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-11 @ 051b150 |
-| RF-02 | Gallery Images in the Deployed Functions | 2 | RF-01 | yes | 2/2 | 5/5 | n/a | implemented | 2026-12-11 @ 68a9584 |
+| RF-02 | Gallery Images in the Deployed Functions | 2 | RF-01 | yes | 2/2 | 5/5 | n/a | success | 2026-12-11 @ b8bc2f1 |
 | RF-03 | Result-based Image Selection | 2 | RF-01 | yes | 0/3 | 0/8 | n/a | spec ready | none |
 | RF-04 | Gallery Pages in the Diagnosis PDF | 3 | RF-01, RF-02, RF-03 | yes | 0/4 | 0/11 | n/a | spec ready | none |
 
@@ -27,7 +27,7 @@ Verified 2026-12-11 at 051b150 (verify-feature, cycle 1).
 - ✓ 10. Sources untouched (`never changes the source folder`; `git status --porcelain assets/pdf-images` empty on the real run)
 
 ### RF-02. Gallery Images in the Deployed Functions
-Implemented 2026-12-11 at 68a9584 (implement-feature). Not yet verified by verify-feature.
+Verified 2026-12-11 at b8bc2f1 (verify-feature, cycle 1).
 - ✓ 1. PDF routes include the gallery, fonts, pdfkit fonts and the 6 covers (`every PDF route includes...`, `the PDF routes include no other file...`, `the 6 cover paths ... equal PDF_IMAGE_FILES`)
 - ✓ 2. Duel route includes exactly the 6 covers, no gallery file (`the duel look route includes exactly the 6 cover images...`)
 - ✓ 3. An uncovered reader route fails the test (`every route that reaches a reader...`, `the scan reports a route that reads the gallery without coverage`)
