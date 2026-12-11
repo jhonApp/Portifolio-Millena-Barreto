@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import { STYLES } from "@/lib/diagnostico/constants";
 import { PDF_GALLERY } from "@/lib/diagnostico/pdf-gallery-manifest";
@@ -11,29 +12,40 @@ const pairs = STYLES.flatMap((predominant) =>
   STYLES.filter((secondary) => secondary !== predominant).map((secondary) => ({ predominant, secondary })),
 );
 
+const byFile = new Map(PDF_GALLERY.map((m) => [m.file, m]));
+
 function count(style: string, kind: string): number {
   return PDF_GALLERY.filter((i) => i.style === style && i.kind === kind).length;
 }
 
 describe("selectGallery on the real PDF_GALLERY", () => {
   it("selects only images that exist in the real PDF_GALLERY with their declared style, kind and type", () => {
+    // Violations are collected and asserted once: thousands of expect() calls are what made this slow.
+    const violations: string[] = [];
+    let checked = 0;
     pairs.forEach(({ predominant, secondary }) => {
       ids.forEach((attemptId) => {
         const r = selectGallery({ attemptId, predominant, secondary });
         const check = (list: typeof r.predominantLooks, style: string, kind: string) =>
           list.forEach((image) => {
-            const found = PDF_GALLERY.find((m) => m.file === image.file);
-            expect(found).toBeDefined();
-            expect(image).toEqual(found);
-            expect(image.style).toBe(style);
-            expect(image.kind).toBe(kind);
-            if (kind === "accessory") expect(image.type).not.toBeNull();
+            checked += 1;
+            const found = byFile.get(image.file);
+            const problem =
+              found === undefined ? "not in PDF_GALLERY"
+              : !isDeepStrictEqual(image, found) ? "differs from the manifest entry"
+              : image.style !== style ? `style ${image.style}, expected ${style}`
+              : image.kind !== kind ? `kind ${image.kind}, expected ${kind}`
+              : kind === "accessory" && image.type === null ? "accessory without type"
+              : null;
+            if (problem) violations.push(`${image.file}: ${problem}`);
           });
         check(r.predominantLooks, predominant, "look");
         check(r.predominantAccessories, predominant, "accessory");
         check(r.secondaryLooks, secondary, "look");
       });
     });
+    expect(checked).toBeGreaterThan(0);
+    expect(violations).toEqual([]);
   });
 
   it("fills the lists according to the real inventory", () => {
