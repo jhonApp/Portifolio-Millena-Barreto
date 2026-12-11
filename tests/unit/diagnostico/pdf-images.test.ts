@@ -1,10 +1,11 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { STYLES, type Style } from "@/lib/diagnostico/constants";
 import { composeDiagnosis, type ContentTemplate } from "@/lib/diagnostico/diagnosis-composer";
-import { pdfSlotImage, pdfStyleImage } from "@/lib/diagnostico/diagnosis-pdf";
+import { pdfStyleImage } from "@/lib/diagnostico/diagnosis-pdf";
+import { PDF_GALLERY } from "@/lib/diagnostico/pdf-gallery-manifest";
 import { PDF_IMAGE_FILES } from "@/lib/diagnostico/pdf-image-files";
 import { renderDiagnosisPdf } from "@/lib/diagnostico/render-diagnosis-pdf";
 import type { DiagnosisContent } from "@/lib/diagnostico/schemas/diagnosis-content";
@@ -12,6 +13,7 @@ import type { DiagnosisContent } from "@/lib/diagnostico/schemas/diagnosis-conte
 const source = JSON.parse(readFileSync("docs/questions/RF-07-diagnosis-content-and-pdf-generation/content-source.json", "utf8"));
 const REAL_DIR = path.join(process.cwd(), "assets", "pdf-images");
 const ALL = STYLES as readonly Style[];
+const ATTEMPT_ID = "11111111-1111-4111-8111-111111111111";
 
 function templates(): ContentTemplate[] {
   const list: ContentTemplate[] = [];
@@ -70,33 +72,38 @@ async function imagesPerPage(pdf: Uint8Array): Promise<number[]> {
 
 const scratch = mkdtempSync(path.join(tmpdir(), "pdf-images-"));
 const emptyDir = path.join(scratch, "empty");
-const slotDir = path.join(scratch, "slots"); // the real copies plus slot files made from them: a layout fixture, never shipped
+const legacySlotDir = path.join(scratch, "slots"); // the real copies plus the old slot files: proves the PDF ignores them, never shipped
 
 beforeAll(() => {
   mkdirSync(emptyDir);
-  mkdirSync(slotDir);
+  mkdirSync(legacySlotDir);
   for (const style of ALL) {
     const real = path.join(REAL_DIR, PDF_IMAGE_FILES[style]);
-    copyFileSync(real, path.join(slotDir, `${style}.jpg`));
-    copyFileSync(real, path.join(slotDir, `${style}-pecas.jpg`));
-    copyFileSync(real, path.join(slotDir, `${style}-acessorios.jpg`));
+    copyFileSync(real, path.join(legacySlotDir, `${style}.jpg`));
+    copyFileSync(real, path.join(legacySlotDir, `${style}-pecas.jpg`));
+    copyFileSync(real, path.join(legacySlotDir, `${style}-acessorios.jpg`));
   }
 });
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 describe("the images of the diagnosis PDF", () => {
-  it("every style has its light copy, and the slots of pieces and accessories are empty for now", () => {
-    for (const style of ALL) {
-      expect(pdfStyleImage(style), style).not.toBeNull();
-      expect(pdfSlotImage(style, "pecas"), `${style} pecas`).toBeNull();
-      expect(pdfSlotImage(style, "acessorios"), `${style} acessorios`).toBeNull();
-    }
+  it("every style has its light copy", () => {
+    for (const style of ALL) expect(pdfStyleImage(style), style).not.toBeNull();
   });
 
-  it("the cover, the two style pages and the numbers page have images; the other pages have none", async () => {
+  it("without an attempt the PDF has no gallery", async () => {
     const pdf = await renderDiagnosisPdf(compose("romantico", "dramatico"), { customerName: "Maria Souza Lima" });
     // cover: 1 (predominant), predominant page: 1, secondary page: 1, numbers: 2 thumbnails, then none.
     expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 0, 0, 0, 0]);
+  }, 60_000);
+
+  it("with an attempt the pieces and accessories pages carry the gallery photos", async () => {
+    const pdf = await renderDiagnosisPdf(compose("romantico", "dramatico"), {
+      customerName: "Maria Souza Lima",
+      attemptId: ATTEMPT_ID,
+    });
+    // Romantico has looks and sunglasses; Dramatico has no gallery images.
+    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 3, 3, 0, 0]);
   }, 60_000);
 
   it("a style whose file is missing does not fail the PDF: that place is left without an image", async () => {
@@ -115,33 +122,39 @@ describe("the images of the diagnosis PDF", () => {
     expect(await imagesPerPage(pdf)).toEqual([1, 1, 0, 1, 0, 0, 0, 0]);
   }, 60_000);
 
-  it("when the slot photos are supplied they appear on the pieces and accessories pages, still in 8 pages", async () => {
+  it("the old side slots are gone: files named pecas and acessorios are ignored", async () => {
     const pdf = await renderDiagnosisPdf(compose("romantico", "dramatico"), {
       customerName: "Maria Souza Lima",
-      imagesDir: slotDir,
+      imagesDir: legacySlotDir,
     });
-    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 1, 1, 0, 0]);
+    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 0, 0, 0, 0]);
   }, 60_000);
 
-  it("the worst case (the two largest images) is under 1 MB and renders in 10 s or less", async () => {
-    for (const [predominant, secondary] of [
-      ["romantico", "dramatico"],
-      ["dramatico", "romantico"],
-    ] as const) {
-      const started = Date.now();
-      const pdf = await renderDiagnosisPdf(compose(predominant, secondary), { customerName: "Maria Souza Lima" });
-      expect(Date.now() - started, `${predominant} > ${secondary}: time`).toBeLessThanOrEqual(10_000);
-      expect(pdf.length, `${predominant} > ${secondary}: size`).toBeLessThan(1024 * 1024);
+  it("the worst case with the gallery is under 1.5 MB and renders in 10 s or less", async () => {
+    // The heaviest files of one style (3 looks, 3 accessories) and the 2 heaviest looks of another.
+    const size = (file: string) => statSync(path.join(process.cwd(), "assets", "pdf-gallery", file)).size;
+    const heaviest = (style: Style, kind: "look" | "accessory", count: number) =>
+      PDF_GALLERY.filter((g) => g.style === style && g.kind === kind)
+        .sort((a, b) => size(b.file) - size(a.file))
+        .slice(0, count);
+    const withImages = ALL.filter((s) => PDF_GALLERY.some((g) => g.style === s));
+    for (const predominant of withImages) {
+      for (const secondary of withImages.filter((s) => s !== predominant)) {
+        const selection = {
+          predominantLooks: heaviest(predominant, "look", 3),
+          predominantAccessories: heaviest(predominant, "accessory", 3),
+          secondaryLooks: heaviest(secondary, "look", 2),
+        };
+        const { DiagnosisDocument } = await import("@/lib/diagnostico/diagnosis-pdf");
+        const { renderToBuffer } = await import("@react-pdf/renderer");
+        const { createElement } = await import("react");
+        const started = Date.now();
+        const pdf = await renderToBuffer(
+          createElement(DiagnosisDocument, { content: compose(predominant, secondary), customerName: "Maria Souza Lima", gallery: selection }) as never,
+        );
+        expect(Date.now() - started, `${predominant} > ${secondary}: time`).toBeLessThanOrEqual(10_000);
+        expect(pdf.length, `${predominant} > ${secondary}: size`).toBeLessThan(1.5 * 1024 * 1024);
+      }
     }
-  }, 60_000);
-
-  it("the worst case with all the reserved slots filled also stays under 1 MB", async () => {
-    const started = Date.now();
-    const pdf = await renderDiagnosisPdf(compose("romantico", "dramatico"), {
-      customerName: "Maria Souza Lima",
-      imagesDir: slotDir,
-    });
-    expect(Date.now() - started).toBeLessThanOrEqual(10_000);
-    expect(pdf.length).toBeLessThan(1024 * 1024);
-  }, 60_000);
+  }, 120_000);
 });
