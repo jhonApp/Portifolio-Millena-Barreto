@@ -8,7 +8,7 @@ The IDs RF-01 to RF-04 here are the ones of the PDF gallery PRD. They are not th
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Gallery Preparation Script and Manifest | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-11 @ 051b150 |
 | RF-02 | Gallery Images in the Deployed Functions | 2 | RF-01 | yes | 2/2 | 5/5 | n/a | success | 2026-12-11 @ b8bc2f1 |
-| RF-03 | Result-based Image Selection | 2 | RF-01 | yes | 0/3 | 0/8 | n/a | spec ready | none |
+| RF-03 | Result-based Image Selection | 2 | RF-01 | yes | 3/3 | 8/8 | n/a | success | 2026-12-11 @ 7fafed0 |
 | RF-04 | Gallery Pages in the Diagnosis PDF | 3 | RF-01, RF-02, RF-03 | yes | 0/4 | 0/11 | n/a | spec ready | none |
 
 ## Criteria
@@ -35,7 +35,15 @@ Verified 2026-12-11 at b8bc2f1 (verify-feature, cycle 1).
 - ✓ 5. Hand-off with the RF-01 manifest (`every image of the RF-01 manifest is matched by the includes of every PDF route`)
 
 ### RF-03. Result-based Image Selection
-Not run yet. Spec and plan written 2026-12-11 against the PRD and the shared contract of `docs/research.md`.
+Verified 2026-12-11 at 7fafed0 (verify-feature, cycle 2).
+- ✓ AC-1. 3 looks, 3 accessories of 3 types, 2 secondary looks
+- ✓ AC-2. Deterministic over runs and manifest order
+- ✓ AC-3. At least 20 different look sets in 100 ids
+- ✓ AC-4. One accessory type gives 3 different pairs; fewer than 3 types fill without repeat
+- ✓ AC-5. Fewer images than count: all, no repeat
+- ✓ AC-6. Empty predominant lists for Elegante, nothing throws
+- ✓ AC-7. Style missing from the manifest gives empty lists
+- ✓ Hand-off RF-01 to RF-03 on the real PDF_GALLERY (0.34 s alone; full `npm test` green twice)
 
 ### RF-04. Gallery Pages in the Diagnosis PDF
 Not run yet. Spec and plan written 2026-12-11 against the PRD and the shared contract of `docs/research.md`.
