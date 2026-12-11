@@ -42,7 +42,9 @@ export function pdfSlotImage(style: Style, slot: "pecas" | "acessorios", dir: st
 }
 
 function defaultImagesDir(): string {
-  return path.join(process.cwd(), "assets", "pdf-images");
+  // The folder is built from a function result so the file tracer cannot see a whole directory
+  // and pack all of it; next.config.mjs lists the files that are really read (RF-02).
+  return path.join(process.cwd(), ...imagesFolderSegments());
 }
 
 /** The bytes are passed, not the path: a Windows path is read as a URL by the image loader. */
@@ -318,4 +320,8 @@ export function DiagnosisDocument({
       </Page>
     </Document>
   );
+}
+
+function imagesFolderSegments(): string[] {
+  return ["assets", "pdf-images"];
 }
