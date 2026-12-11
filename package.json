@@ -17,7 +17,8 @@
     "quiz:compare": "node scripts/quiz-compare.mjs",
     "db:types": "supabase gen types typescript --local > lib/diagnostico/database.types.ts",
     "db:sandbox": "node scripts/db-sandbox.mjs",
-    "gates": "node scripts/run-gates.mjs"
+    "gates": "node scripts/run-gates.mjs",
+    "pdf:gallery": "node scripts/generate-pdf-gallery.mjs"
   },
   "dependencies": {
     "@formspree/react": "^2.5.1",
