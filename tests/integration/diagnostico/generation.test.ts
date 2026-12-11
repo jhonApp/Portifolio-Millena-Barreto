@@ -1,11 +1,14 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { STYLES } from "@/lib/diagnostico/constants";
+import { DIAGNOSIS_PDF_MAX_BYTES, STYLES, type Style } from "@/lib/diagnostico/constants";
 import { diagnosisContentSchema } from "@/lib/diagnostico/schemas/diagnosis-content";
 import { downloadDiagnosisPdf, diagnosisPdfPath, DIAGNOSIS_BUCKET } from "@/lib/diagnostico/diagnosis-storage";
 import { generateDiagnosis, reprocessOrder, type GenerationDeps } from "@/lib/diagnostico/generation";
 import { OrderNotApprovedError } from "@/lib/diagnostico/order-guard";
 import { loadQuestionBank } from "@/lib/diagnostico/question-bank";
+import { selectGallery } from "@/lib/diagnostico/pdf-gallery-selection";
+import { renderDiagnosisPdf } from "@/lib/diagnostico/render-diagnosis-pdf";
 import { scoreAnswers } from "@/lib/diagnostico/scoring";
+import { paintedImages } from "../../unit/diagnostico/pdf-gallery-helpers";
 import {
   adminClient,
   createApprovedOrder,
@@ -220,6 +223,72 @@ describe("generateDiagnosis", () => {
     expect(a.secondary_style).toBe(b.secondary_style);
     expect(ca.percentages).not.toEqual(cb.percentages);
     expect([ca.blocks[1].items, ca.blocks[2].items]).not.toEqual([cb.blocks[1].items, cb.blocks[2].items]);
+  });
+});
+
+describe("the gallery of the PDF", () => {
+  const GALLERY_REMOVED = "Gallery removed to fit the size limit.";
+
+  it("an oversized PDF with the gallery is rendered again without it and the automation error is recorded", async () => {
+    const { orderId } = await newOrder();
+    const calls: Array<boolean | undefined> = [];
+    const renderPdf: NonNullable<GenerationDeps["renderPdf"]> = async (_content, options) => {
+      calls.push(options.gallery);
+      return options.gallery === false
+        ? new TextEncoder().encode("%PDF-1.4 small")
+        : new Uint8Array(DIAGNOSIS_PDF_MAX_BYTES + 1);
+    };
+    const outcome = await generateDiagnosis(db, orderId, { deps: okDeps({ renderPdf }) });
+    expect(outcome.result).toBe("generated");
+    expect(calls).toEqual([true, false]);
+    const { data } = await db.from("automation_errors").select("step, message, context").eq("order_id", orderId);
+    const row = (data ?? []).find((e) => e.message === GALLERY_REMOVED);
+    expect(row).toBeDefined();
+    expect(row!.step).toBe("RENDER_PDF");
+    const context = row!.context as { style: string; size: number };
+    expect(STYLES as readonly string[]).toContain(context.style);
+    expect(context.size).toBe(DIAGNOSIS_PDF_MAX_BYTES + 1);
+    expect(JSON.stringify(row!.context)).not.toContain("@");
+    const stored = await downloadDiagnosisPdf(db, orderId);
+    expect(new TextDecoder().decode(stored!)).toBe("%PDF-1.4 small");
+  });
+
+  it("after a failed render the next attempt renders without the gallery", async () => {
+    const { orderId } = await newOrder();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const seen: Array<boolean | undefined> = [];
+    const failing = okDeps({
+      renderPdf: async (_content, options) => {
+        seen.push(options.gallery);
+        throw new Error("render boom");
+      },
+    });
+    expect((await generateDiagnosis(db, orderId, { deps: failing })).result).toBe("retry_scheduled");
+    await makeDue(orderId);
+    expect((await generateDiagnosis(db, orderId, { deps: failing })).result).toBe("retry_scheduled");
+    expect(seen).toEqual([true, false]);
+  });
+
+  it("the stored PDF shows the photos selected for the attempt", async () => {
+    const { orderId, attemptId } = await newOrder();
+    await generateDiagnosis(db, orderId, { deps: { onDiagnosisReady: async () => {} } });
+    const [result] = await results(orderId);
+    const content = diagnosisContentSchema.parse(result.content);
+    const storedBytes = (await downloadDiagnosisPdf(db, orderId))!;
+    const again = await renderDiagnosisPdf(content, { customerName: content.customer.firstName, attemptId });
+    const stored = await paintedImages(storedBytes);
+    const rendered = await paintedImages(again);
+    expect(stored.map((p) => p.length)).toEqual(rendered.map((p) => p.length));
+    const selection = selectGallery({
+      attemptId,
+      predominant: result.predominant_style as Style,
+      secondary: result.secondary_style as Style,
+    });
+    const size = (list: { width: number; height: number }[]) => list.map((i) => `${i.width}x${i.height}`);
+    expect(size(stored[4])).toEqual(size(rendered[4]));
+    expect(size(stored[4])).toEqual(size(selection.predominantLooks));
+    expect(size(stored[5])).toEqual(size(selection.predominantAccessories));
+    expect(size(stored[6])).toEqual(size(selection.secondaryLooks));
   });
 });
 

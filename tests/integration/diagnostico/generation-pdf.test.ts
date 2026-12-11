@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { STYLES, type Style } from "@/lib/diagnostico/constants";
+import { DIAGNOSIS_PDF_MAX_BYTES, STYLES, type Style } from "@/lib/diagnostico/constants";
 import { loadPublishedContent } from "@/lib/diagnostico/content-store";
 import { composeDiagnosis } from "@/lib/diagnostico/diagnosis-composer";
 import { PART_TITLES, pdfStyleImage } from "@/lib/diagnostico/diagnosis-pdf";
@@ -13,6 +13,7 @@ import { adminClient, readPdf, type ReadPdf } from "./helpers";
 
 const db = adminClient();
 const CUSTOMER = "Maria Souza Lima";
+const ATTEMPT_ID = "11111111-1111-4111-8111-111111111111";
 
 // Letter-spaced headings come out of the text reader with spaces between letters: compare without them.
 const compact = (text: string) => text.toLowerCase().replace(/\s+/g, "");
@@ -24,9 +25,9 @@ let read: ReadPdf;
 
 function sampleScoring(): ScoringResult {
   const points = Object.fromEntries(STYLES.map((s) => [s, 1])) as Record<Style, number>;
-  points.elegante = 6;
+  points.tradicional = 6;
   points.romantico = 4;
-  return { points, predominant: "elegante", secondary: "romantico", tieBreaks: { predominant: "none", secondary: "none" } };
+  return { points, predominant: "tradicional", secondary: "romantico", tieBreaks: { predominant: "none", secondary: "none" } };
 }
 
 beforeAll(async () => {
@@ -34,13 +35,13 @@ beforeAll(async () => {
   content = composeDiagnosis({
     firstName: "Maria",
     deliveryPreference: "both",
-    attemptId: "11111111-1111-4111-8111-111111111111",
+    attemptId: ATTEMPT_ID,
     contentVersionId: published.versionId,
     scoring: sampleScoring(),
     content: published,
   });
   const started = Date.now();
-  pdf = await renderDiagnosisPdf(content, { customerName: CUSTOMER });
+  pdf = await renderDiagnosisPdf(content, { customerName: CUSTOMER, attemptId: ATTEMPT_ID });
   elapsed = Date.now() - started;
   read = await readPdf(pdf);
 }, 60_000);
@@ -93,7 +94,7 @@ describe("the diagnosis PDF", () => {
   });
 
   it("the PDF is at most 2 MB", () => {
-    expect(read.bytes).toBeLessThanOrEqual(2 * 1024 * 1024);
+    expect(read.bytes).toBeLessThanOrEqual(DIAGNOSIS_PDF_MAX_BYTES);
     expect(Array.from(pdf.slice(0, 5)).map((c) => String.fromCharCode(c)).join("")).toBe("%PDF-");
   });
 
@@ -115,26 +116,28 @@ describe("the diagnosis PDF", () => {
     expect(compact(long.pages[0])).toContain("albuquerque");
   });
 
-  it("the cover, the two style pages and the numbers page carry the images, and no other page does", async () => {
+  it("the cover, the style pages, the numbers page and the gallery pages carry the images", async () => {
     expect(pdfStyleImage(content.predominant.style)).not.toBeNull();
     expect(pdfStyleImage(content.secondary.style)).not.toBeNull();
-    // cover (predominant, under a dark layer), the two style pages, and two thumbnails on the numbers page.
-    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 0, 0, 0, 0]);
+    // cover (predominant, under a dark layer), the two style pages, two thumbnails on the numbers page,
+    // then 3 looks, 3 accessories and 2 secondary looks, and none on the closing page.
+    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 3, 3, 2, 0]);
   });
 
   it("every style has a light image file for the PDF", () => {
     for (const style of STYLES) expect(pdfStyleImage(style), style).not.toBeNull();
   });
 
-  it("the PDF with its two images stays well under the 2 MB limit", () => {
-    expect(read.bytes).toBeLessThanOrEqual(1024 * 1024);
+  it("the PDF with the gallery stays under 1.5 MB", () => {
+    expect(read.bytes).toBeLessThanOrEqual(1.5 * 1024 * 1024);
   });
 
   it("a missing image file does not fail the render: the page keeps its text", async () => {
     // Fonts are registered by now; an empty working directory only hides the image files.
     vi.spyOn(process, "cwd").mockReturnValue(mkdtempSync(path.join(tmpdir(), "no-images-")));
     try {
-      const bytes = await renderDiagnosisPdf(content, { customerName: CUSTOMER });
+      // Hidden too: the gallery photos, so a missing photo never fails a paid diagnosis.
+      const bytes = await renderDiagnosisPdf(content, { customerName: CUSTOMER, attemptId: ATTEMPT_ID });
       const withoutImages = await readPdf(bytes);
       expect(withoutImages.pages).toHaveLength(8);
       expect(withoutImages.pages[1]).toContain(content.predominant.label);
