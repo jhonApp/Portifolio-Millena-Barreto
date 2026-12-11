@@ -8,7 +8,7 @@ The IDs RF-01 to RF-04 here are the ones of the PDF gallery PRD. They are not th
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Gallery Preparation Script and Manifest | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-11 @ 051b150 |
 | RF-02 | Gallery Images in the Deployed Functions | 2 | RF-01 | yes | 0/2 | 0/5 | n/a | spec ready | none |
-| RF-03 | Result-based Image Selection | 2 | RF-01 | yes | 1/3 | 0/8 | n/a | in progress | none |
+| RF-03 | Result-based Image Selection | 2 | RF-01 | yes | 2/3 | 0/8 | n/a | in progress | none |
 | RF-04 | Gallery Pages in the Diagnosis PDF | 3 | RF-01, RF-02, RF-03 | yes | 0/4 | 0/11 | n/a | spec ready | none |
 
 ## Criteria
