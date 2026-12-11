@@ -10,6 +10,8 @@ import {
   RETENTION_PAID_MONTHS,
   RETENTION_UNPAID_DAYS,
   STYLES,
+  TEST_DATA_GRACE_HOURS,
+  TEST_DATA_RETENTION_HOURS,
 } from "@/lib/diagnostico/constants";
 
 describe("shared constants", () => {
@@ -40,6 +42,15 @@ describe("shared constants", () => {
     expect(DELETION_REQUESTS_PER_EMAIL_PER_HOUR).toBe(3);
     expect(DELETION_REQUESTS_PER_IP_PER_HOUR).toBe(10);
     expect(DELETION_CONFIRMS_PER_IP_PER_HOUR).toBe(20);
-    expect(RETENTION_BATCH).toEqual({ requests: 20, notices: 20, attempts: 100, customers: 50, testerChecks: 500 });
+    expect(RETENTION_BATCH).toEqual({ requests: 20, notices: 20, attempts: 100, customers: 50, testerChecks: 500, testAttempts: 100 });
+  });
+
+  it("the test data retention is 72 hours with 24 hours of grace", () => {
+    expect(TEST_DATA_RETENTION_HOURS).toBe(72);
+    expect(TEST_DATA_GRACE_HOURS).toBe(24);
+  });
+
+  it("the test attempts batch is 100", () => {
+    expect(RETENTION_BATCH.testAttempts).toBe(100);
   });
 });

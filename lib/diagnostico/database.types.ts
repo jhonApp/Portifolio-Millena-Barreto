@@ -117,6 +117,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "orders"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "automation_errors_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "sales_orders"
+      referencedColumns: ["id"]
     }
                   ]
                 },"consent_records": {
@@ -231,6 +237,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "orders"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deliveries_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "sales_orders"
+      referencedColumns: ["id"]
     }
                   ]
                 },"orders": {
@@ -276,6 +288,12 @@ isOneToOne: false
       columns: ["order_id"]
 isOneToOne: false
       referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "sales_orders"
       referencedColumns: ["id"]
     }
                   ]
@@ -371,6 +389,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "orders"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "result_tokens_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "sales_orders"
+      referencedColumns: ["id"]
     }
                   ]
                 },"results": {
@@ -390,6 +414,12 @@ isOneToOne: false
       columns: ["order_id"]
 isOneToOne: true
       referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "results_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "sales_orders"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "results_version_id_fkey"
@@ -456,6 +486,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"sales_orders": {
+                  Row: {
+                    "amount_cents": number,"approved_at": string | null,"attempt_id": string | null,"created_at": string,"delivered_at": string | null,"failure_reason": string | null,"id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "amount_cents"?: number | null,"approved_at"?: string | null,"attempt_id"?: string | null,"created_at"?: string | null,"delivered_at"?: string | null,"failure_reason"?: string | null,"id"?: string | null,"status"?: string | null
+                         }
+                        Update: {
+                           "amount_cents"?: number | null,"approved_at"?: string | null,"attempt_id"?: string | null,"created_at"?: string | null,"delivered_at"?: string | null,"failure_reason"?: string | null,"id"?: string | null,"status"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "orders_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "attempt_version_outcomes"
+      referencedColumns: ["attempt_id"]
+    },{
+      foreignKeyName: "orders_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "purchase_attempts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales_payments": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"id": string,"order_id": string,"paid_at": string | null,"provider": string,"status": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "sales_orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -513,6 +589,9 @@ isOneToOne: false
 "publish_questionnaire_version":
 { Args: { "p_version": string }; Returns: undefined
                            },
+"purge_test_data":
+{ Args: { "p_attempts": (string)[],"p_grace_hours": number,"p_hours": number }; Returns: Json
+                           },
 "purge_tester_checks":
 { Args: { "p_limit": number }; Returns: number
                            },
@@ -533,6 +612,12 @@ isOneToOne: false
                            },
 "save_answer":
 { Args: { "p_alternative": string,"p_attempt": string,"p_question": string,"p_second"?: string }; Returns: number
+                           },
+"test_data_due_attempts":
+{ Args: { "p_grace_hours": number,"p_hours": number }; Returns: string[]
+                           },
+"test_data_plan":
+{ Args: { "p_grace_hours": number,"p_hours": number,"p_limit": number }; Returns: Json
                            }
           }
           Enums: {

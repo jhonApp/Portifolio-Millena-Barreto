@@ -47,6 +47,7 @@ type Report = {
   paidCustomersErased: number;
   requestsCleaned: number;
   testerChecksPurged: number;
+  testDataPurged: { attempts: number; orders: number; customers: number; pdfs: number; failures: number };
 };
 
 async function runJob(options: { now?: Date } = {}): Promise<Report> {
@@ -130,8 +131,10 @@ describe("GET /api/diagnostico/jobs/retention", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     const text = await response.text();
     const body = JSON.parse(text) as Report;
-    expect(Object.keys(body).sort()).toEqual(["deletions", "notices", "paidCustomersErased", "requestsCleaned", "testerChecksPurged", "unpaidAttemptsPurged"]);
+    expect(Object.keys(body).sort()).toEqual(["deletions", "notices", "paidCustomersErased", "requestsCleaned", "testDataPurged", "testerChecksPurged", "unpaidAttemptsPurged"]);
     expect(Object.keys(body.deletions).sort()).toEqual(["completed", "pending", "processed"]);
+    expect(Object.keys(body.testDataPurged).sort()).toEqual(["attempts", "customers", "failures", "orders", "pdfs"]);
+    for (const value of Object.values(body.testDataPurged)) expect(Number.isInteger(value)).toBe(true);
     for (const personal of [mine.email, mine.customerId, mine.attemptId]) expect(text).not.toContain(personal);
   });
 
@@ -268,5 +271,6 @@ describe("GET /api/diagnostico/jobs/retention", () => {
     expect(second.unpaidAttemptsPurged).toBe(0);
     expect(second.paidCustomersErased).toBe(0);
     expect(second.requestsCleaned).toBe(0);
+    expect(second.testDataPurged).toEqual({ attempts: 0, orders: 0, customers: 0, pdfs: 0, failures: 0 });
   });
 });
