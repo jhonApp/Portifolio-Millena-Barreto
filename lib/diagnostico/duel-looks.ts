@@ -35,7 +35,9 @@ export function duelLookImage(alternativeId: string, style: Style) {
 }
 
 export function duelLooksFolder(): string {
-  return path.join(process.cwd(), "assets", "pdf-images");
+  // The folder is built from a function result so the file tracer cannot see a whole directory
+  // and pack all of it; next.config.mjs lists the files that are really read (RF-02).
+  return path.join(process.cwd(), ...imagesFolderSegments());
 }
 
 /** The bytes of the light copy of a style, or null when the file is missing. */
@@ -47,4 +49,8 @@ export async function readDuelLook(style: Style): Promise<Buffer | null> {
   } catch {
     return null;
   }
+}
+
+function imagesFolderSegments(): string[] {
+  return ["assets", "pdf-images"];
 }

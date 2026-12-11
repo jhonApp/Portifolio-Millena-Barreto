@@ -38,12 +38,13 @@ database of the container `supabase_db_Portifolio-Millena-Barreto` (port 54322).
   `npm run db:sandbox -- create` (creates `$CLAUDE_NAMESPACE` and applies `supabase/migrations`), then
   `npm run db:sandbox -- drop` when done. Only databases with the `portifolio_claude_` prefix may be
   created or dropped by an agent.
-- **Never run `supabase db reset`, `db push` or a destructive migration against the shared `postgres`
-  database** from a parallel session without the owner's approval. It resets everyone's data.
-  Exception, authorized in advance (owner, 2026-11-30): a purely additive migration (create table, add
-  column, function or index) that already passed in the sandbox may be applied to the local shared database
-  with `npx supabase migration up`, followed by `npm run db:types`. Drops, renames, type changes and data
-  rewrites still need the owner.
+- **Local data loss never calls the owner (owner, 2026-12-11), but it does need coordination between
+  sessions.** `supabase db reset` or a destructive migration on the shared `postgres` database resets
+  everyone's data and breaks the tests other sessions are running. Prefer your own sandbox database. Use the
+  shared one only when no other session is using it. A purely additive migration that passed in the sandbox
+  may be applied to it with `npx supabase migration up`, followed by `npm run db:types`.
+- **`supabase db push`, and anything else that targets a non-local database, is the `prod-data` gate:**
+  never run it without the owner's own words (see "Human gates" below).
 - **Two questionnaire versions:** the integration suite must pass with version 1 and with version 2
   published. Run both (`makeVersionOneLive` in `tests/integration/diagnostico/helpers.ts` restores
   version 2) whenever no other session is running tests.
@@ -77,19 +78,68 @@ check is green (`gh pr checks <n>` shows `checks` as pass) and the feature statu
 and never bypass checks or protections (`--admin` is not allowed). A red check is fixed on the branch, not
 worked around.
 
+## Human gates (owner, 2026-12-11)
+
+The owner is called for two things only: **money** and **loss of production data**. They are the `money` and
+`prod-data` gates of `verify-feature` and `gate-approver`. The owner approves one by adding a line
+`approved: <gate> <diff hash> <date>` in `~/.claude/owner-approvals/<initiative>__<RF-id>.txt`, by hand; it is
+quoted in `gate-approval.md` for that diff hash. The implementing agent never writes a gate approval line, and
+no gate is approved by the session that wrote the code. Every other gate (`security`, `schema`, `adr`,
+`dependencies`, `architecture-contract`) is decided by the written rules of the `gate-approver`, or comes back
+as `rejected` with the condition to fix. Losing data in a local, sandbox or development database never calls
+the owner.
+
+**`money` fires when the diff touches:**
+
+- `app/api/diagnostico/checkout/**`, `app/api/diagnostico/payment/**`, `app/api/diagnostico/webhooks/**`,
+  `app/diagnostico-estilo/checkout/**`;
+- `lib/diagnostico/abacatepay.ts`, `pix-gateway.ts`, `checkout.ts`, `checkout-state.ts`,
+  `payment-confirmation.ts`, `webhook-auth.ts`, `webhook-event.ts`, `test-order.ts`,
+  `schemas/checkout.ts`, `schemas/webhook.ts`;
+- `PRICE_CENTS` in `lib/diagnostico/constants.ts`, or any other amount, price or charge value;
+- a migration that creates or replaces `approve_order`, `approve_test_order` or any function that marks an order
+  paid;
+- a real call to AbacatePay (live tests, `npm run test:live`), or a production key.
+
+**`prod-data` fires when:**
+
+- a migration drops, renames, retypes, deletes or rewrites data and the diff also touches anything that applies
+  migrations automatically (a CI or deploy step, a `package.json` script that runs `supabase db push` or
+  `migration up` against a remote project);
+- any command or script targets a database that is not local: `supabase db push`, `supabase link`-based
+  commands, a production connection string, the Supabase MCP `execute_sql` against the hosted project, and
+  `npm run quiz:publish` or `quiz:compare` when `SUPABASE_URL` is not local.
+
+**How migrations reach production (stated for the `schema-destructive-local` rule):** only by a manual step.
+No workflow in `.github/workflows` and no script in `package.json` applies migrations to a hosted project; the
+owner (or an agent with the owner's `prod-data` line) runs them. A destructive migration tested in the sandbox
+is therefore approved by the rule, and **applying it to the hosted project is the `prod-data` gate**.
+If a CI or deploy step is ever added that applies migrations, update this paragraph first.
+
+**Owner confirmation pending.** The Supabase GitHub integration is installed (the PR check `Supabase Preview`)
+and it can deploy migrations to a hosted project by itself; that setting lives in the Supabase dashboard, not in
+this repository, so the agent cannot read it. Until the owner writes here `Supabase automatic migration deploy:
+off, confirmed <date>`, the rule `schema-destructive-local` does **not** apply and a destructive migration
+fires `prod-data`.
+
+**Security tests the `security-checked` rule must see pass:** `tests/integration/diagnostico/rls.test.ts`,
+`tests/unit/diagnostico/no-hardcoded-secrets.test.ts`, `no-personal-data-in-logs.test.ts`,
+`security-headers.test.ts`, `tester-secret-guard.test.ts`, `sales-views-guard.test.ts`,
+`payment-simulation.test.ts`, `webhook-auth.test.ts`, `test-order-guard.test.ts`.
+
 ## Where the agent stops and asks
 
 Do not decide these alone. Report what is needed and wait:
 
+- A `money` or `prod-data` gate (above), and every action that would apply to production: `vercel --prod`,
+  promoting a deployment, changing Vercel environment variables, DNS or domains, the webhook registration at
+  AbacatePay, `supabase db push`.
 - Live checks that call AbacatePay or Resend (need the owner's approval and a development-mode key).
   RF-05, RF-06 and RF-08 of `docs/STATUS.md` wait on this.
 - Any real key, token or credential that is missing.
-- Production: `vercel --prod`, promoting a deployment, changing Vercel environment variables, DNS or domains,
-  the webhook registration at AbacatePay.
 - Price, consent text, privacy policy text and any other product or legal decision.
-- A migration that drops, renames or rewrites data, or that must run on a database that is not local.
-- The `security` gate of `verify-feature` (secrets, authentication, permissions, code that approves an
-  order, log redaction). The owner approves it by typing `approved: security` to the `gate-approver` or to
-  `verify-feature`; it is quoted in `gate-approval.md` for that diff hash. The implementing agent never
-  writes a gate approval line, and no gate is approved by the session that wrote the code.
 - A merge conflict where both sides changed the same logic and the intent is unclear.
+
+Not on this list, so decided without the owner: a destructive migration tested in the sandbox, anything that
+destroys data in a local or sandbox database, a dependency change that meets `dependencies-registry`, a
+`security` change that meets `security-checked`, an ADR, an architecture-contract change that only tightens.
