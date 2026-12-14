@@ -6,13 +6,13 @@ The IDs RF-01 and RF-02 here are the ones of the sticky navigation PRD. They are
 
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
-| RF-01 | Fixed Navigation Bar | 1 | none | yes | 2/2 | 4/10 | n/a | implemented | 2026-12-14 @ 870fc33 |
+| RF-01 | Fixed Navigation Bar | 1 | none | yes | 2/2 | 3/10 | n/a | needs human | 2026-12-14 @ e36e292 |
 | RF-02 | Clear Space and Accessibility of the Bar | 2 | RF-01 | yes | 0/2 | 0/8 | n/a | spec ready | none |
 
 ## Criteria
 
 ### RF-01. Fixed Navigation Bar
-Last run: 2026-12-14 (implement-feature; browser script not run, Docker and local Supabase were down)
+Last run: 2026-12-14 (verify-feature, commit e36e292; browser script not run, Docker and local Supabase were down)
 - — 1. Forward button visible on all 15 questions at 360 x 640 (browser script steps 1 to 3 not run; fixed-position markup test passes)
 - — 2. Bar keeps the bottom edge while scrolling (browser script step 4 not run; `has the white background and the top border of the result bar` passes)
 - — 3. Bar does not move between questions (browser script step 5 not run; `is rendered after the question block, not inside it` passes)
