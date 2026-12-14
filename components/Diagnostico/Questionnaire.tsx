@@ -9,6 +9,7 @@ import ForwardButton from "@/components/Diagnostico/ForwardButton";
 import { HandoffError, HandoffLoading } from "@/components/Diagnostico/HandoffScreen";
 import LookProgress from "@/components/Diagnostico/LookProgress";
 import QuestionTransition from "@/components/Diagnostico/QuestionTransition";
+import QuestionnaireNavBar, { NAV_BAR_CLEARANCE_CLASS } from "@/components/Diagnostico/QuestionnaireNavBar";
 import { useHandoffNavigation } from "@/components/Diagnostico/use-handoff-navigation";
 import { chapterFor } from "@/lib/diagnostico/chapters";
 import { HANDOFF_COMPLETION_LABEL, LABEL_SAVING, QUESTION_TRANSITION_MS, scheduleAdvance } from "@/lib/diagnostico/loading";
@@ -21,6 +22,7 @@ import {
   chapterToShow,
   nextChoices,
   sameChoices,
+  showsNavBar,
   showsSavingFeedback,
   usesTransitionLine,
   type SaveStatus,
@@ -251,6 +253,7 @@ export default function Questionnaire({
 
   const duration = reduceMotion ? 0 : TRANSITION_MS / 1000;
   const openChapter = chapterOpen === null ? undefined : chapterFor(chapterOpen);
+  const navBar = showsNavBar({ chapterOpen, transitioning });
 
   // The card is marked by a border and by text ("1ª escolha"), never by color alone.
   const cardClass = (isSelected: boolean) =>
@@ -259,7 +262,7 @@ export default function Questionnaire({
     }`;
 
   return (
-    <section className="mx-auto max-w-[640px] py-4 xl:py-10">
+    <section className={`mx-auto max-w-[640px] pt-4 xl:pt-10 ${navBar ? NAV_BAR_CLEARANCE_CLASS : "pb-4 xl:pb-10"}`}>
       {notice ? (
         <p role="status" className="mb-6 rounded-lg bg-accent/10 p-3 text-sm text-primary">
           {notice}
@@ -384,40 +387,33 @@ export default function Questionnaire({
         ) : null}
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-4">
-        {index > 0 ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (!transitionLock.current) go(-1);
-            }}
-            disabled={transitioning}
-            className="btn border border-neutral-300 text-sm font-semibold uppercase tracking-wider text-primary disabled:opacity-50"
-          >
-            Anterior
-          </button>
-        ) : (
-          <span />
-        )}
-        {feedbackOn ? (
-          <ForwardButton
-            label={isLast ? "Concluir" : "Próxima"}
-            saving={saving}
-            disabled={forwardDisabled}
-            reduceMotion={Boolean(reduceMotion)}
-            onClick={forward}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={forward}
-            disabled={forwardDisabled}
-            className="btn btn-accent text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
-          >
-            {isLast ? "Concluir" : "Próxima"}
-          </button>
-        )}
-      </div>
+      {navBar ? (
+        <QuestionnaireNavBar
+          showBack={index > 0}
+          onBack={() => {
+            if (!transitionLock.current) go(-1);
+          }}
+        >
+          {feedbackOn ? (
+            <ForwardButton
+              label={isLast ? "Concluir" : "Próxima"}
+              saving={saving}
+              disabled={forwardDisabled}
+              reduceMotion={Boolean(reduceMotion)}
+              onClick={forward}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={forward}
+              disabled={forwardDisabled}
+              className="btn btn-accent text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
+            >
+              {isLast ? "Concluir" : "Próxima"}
+            </button>
+          )}
+        </QuestionnaireNavBar>
+      ) : null}
       </>
       )}
     </section>

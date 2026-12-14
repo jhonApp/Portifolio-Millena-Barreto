@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import ForwardButton from "@/components/Diagnostico/ForwardButton";
@@ -67,5 +68,11 @@ describe("the questionnaire navigation bar", () => {
     expect(html).not.toContain("aria-live");
     expect(html).not.toContain("Tentando de novo");
     expect(html).not.toContain("Tentar novamente");
+  });
+
+  it("is rendered after the question block, not inside it", () => {
+    // The question block is a transformed motion.div: a fixed element inside it would be fixed to it.
+    const source = readFileSync("components/Diagnostico/Questionnaire.tsx", "utf8");
+    expect(source.indexOf("<QuestionnaireNavBar")).toBeGreaterThan(source.lastIndexOf("</motion.div>"));
   });
 });
