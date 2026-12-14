@@ -12,7 +12,7 @@ PRD: docs/prd/PRD-Sticky-Quiz-Navigation.md · Scope covered: whole feature (no 
 
 **Included:**
 - Core functionality: the free space, the safe area, the screen reader name, the scroll margins (PRD RF-02 Capabilities).
-- Input contract (Consumes, from RF-01): the bar area with its height (`NAV_BAR_HEIGHT_PX`, 72) and its content clearance, exported by `components/Diagnostico/QuestionnaireNavBar.tsx`. RF-01 already applied a provisional version of the free space with those constants; RF-02 replaces it with the safe-area-aware value and owns its tests.
+- Input contract (Consumes, from RF-01): the bar area with its height (`NAV_BAR_HEIGHT_PX`, 81) and its content clearance, exported by `components/Diagnostico/QuestionnaireNavBar.tsx`. RF-01 already applied a provisional version of the free space with those constants; RF-02 replaces it with the safe-area-aware value and owns its tests.
 - Output contract (Provides): none declared by the PRD.
 
 **Deferred:** nothing.
@@ -20,7 +20,7 @@ PRD: docs/prd/PRD-Sticky-Quiz-Navigation.md · Scope covered: whole feature (no 
 **Excluded:** the bar itself, its position and its buttons (RF-01); any text field (the questionnaire has none today, so the on-screen keyboard case does not arise); other pages; real-device tests.
 
 **Requirements / Business Rules** (PRD RF-02 Capabilities):
-- Free space at the bottom of the question screens: bar height plus 16 px (88 px), plus the bottom safe area.
+- Free space at the bottom of the question screens: bar height plus 16 px (97 px), plus the bottom safe area.
 - The bar adds `env(safe-area-inset-bottom)` to its bottom padding; its background reaches the bottom edge of the screen.
 - The bar follows the visible screen height because it is `fixed` with `bottom-0`; no script is needed (inferred: browsers move a fixed bottom edge with the visible area when the address bar hides).
 - Focus order in the page: title, alternatives, then "Anterior" and "Próxima". The bar comes after the alternatives in the DOM, even though it is shown at the bottom.
@@ -33,7 +33,7 @@ PRD: docs/prd/PRD-Sticky-Quiz-Navigation.md · Scope covered: whole feature (no 
 2. On an iPhone with a home indicator the buttons sit above the indicator and are not cut off.
 3. A keyboard user presses Tab from the last alternative and reaches "Anterior", then "Próxima"; each focus ring is fully visible.
 
-**Error Handling:** a browser without `env()` support or without `viewport-fit=cover` gets a safe area of 0, so the bar and the free space are the plain 72 px and 88 px: nothing breaks, the buttons are only close to the home indicator. Nothing is logged.
+**Error Handling:** a browser without `env()` support or without `viewport-fit=cover` gets a safe area of 0, so the bar and the free space are the plain 81 px and 97 px: nothing breaks, the buttons are only close to the home indicator. Nothing is logged.
 
 ## 2. Architecture Impact
 
@@ -63,7 +63,7 @@ flowchart LR
 | Decision | Chosen Approach | Alternative Considered | Trade-off |
 |---|---|---|---|
 | Safe area | `viewportFit: "cover"` in the viewport export of `app/diagnostico-estilo/layout.tsx`, and `env(safe-area-inset-bottom)` in the bar padding and the content space | Set it in `app/layout.jsx` for the whole site | Scoped to the diagnosis pages so the rest of the site is untouched; the diagnosis shell has 24 px side padding, so a notch in landscape does not cover text (inferred) |
-| Free space value | One class string exported next to the bar height, `pb-[calc(88px+env(safe-area-inset-bottom))]`, with a test that 88 equals the height plus 16 | A CSS variable shared by both | Tailwind needs literal class strings; the test keeps the two numbers in step |
+| Free space value | One class string exported next to the bar height, `pb-[calc(97px+env(safe-area-inset-bottom))]`, with a test that 97 equals the height plus 16 | A CSS variable shared by both | Tailwind needs literal class strings; the test keeps the two numbers in step |
 | Keeping focused items above the bar | `scroll-mb` on the alternative cards and on the title, equal to the free space | `scroll-padding-bottom` on `html` | `html` would change every page; the margin on the elements only matters in the questionnaire |
 | Bar name | `<nav aria-label="Navegação do questionário">` | A `div` with `role="group"` | A landmark is easy to find with a screen reader; the PRD asks for a name only |
 
@@ -80,7 +80,7 @@ flowchart LR
 
 | File Path | New/Modified | Purpose | Key Responsibilities |
 |---|---|---|---|
-| `components/Diagnostico/QuestionnaireNavBar.tsx` | Modified | Safe area and name | Render a `nav` with `aria-label="Navegação do questionário"`; add the safe area to the bottom padding; export `NAV_BAR_CLEARANCE_CLASS` with the 88 px plus safe area value; no transition or animation class |
+| `components/Diagnostico/QuestionnaireNavBar.tsx` | Modified | Safe area and name | Render a `nav` with `aria-label="Navegação do questionário"`; add the safe area to the bottom padding; export `NAV_BAR_CLEARANCE_CLASS` with the 97 px plus safe area value; no transition or animation class |
 | `components/Diagnostico/Questionnaire.tsx` | Modified | Free space and scroll margins | Use `NAV_BAR_CLEARANCE_CLASS` on the section when the bar is shown; add `scroll-mb` to the alternative cards and the title; keep the `aria-live` area and the DOM order (content, messages, bar) |
 | `app/diagnostico-estilo/layout.tsx` | Modified | Ask for the full screen | Export `viewport` with `viewportFit: "cover"` |
 | `tests/unit/diagnostico/questionnaire-nav-bar-view.test.ts` | Modified | Tests of this feature | The clearance, safe area, name, animation and touch target tests of Section 7 |
@@ -92,7 +92,7 @@ Not applicable: no endpoint is added or changed. The only public shapes are the 
 
 ```ts
 export const viewport = { viewportFit: "cover" } satisfies Viewport; // app/diagnostico-estilo/layout.tsx
-export const NAV_BAR_CLEARANCE_CLASS = "pb-[calc(88px+env(safe-area-inset-bottom))]";
+export const NAV_BAR_CLEARANCE_CLASS = "pb-[calc(97px+env(safe-area-inset-bottom))]";
 ```
 
 ## 6. Data Model

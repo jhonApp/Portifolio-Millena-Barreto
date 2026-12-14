@@ -4,7 +4,7 @@ PRD: docs/prd/PRD-Sticky-Quiz-Navigation.md · Scope covered: whole feature (no 
 
 ## 1. Technical Overview
 
-**What:** the "Anterior" and forward ("Próxima" or "Concluir") buttons of the questionnaire move out of the page flow into a bar fixed to the bottom of the screen, on every screen size. A new component, `QuestionnaireNavBar`, owns the bar markup (position, background, border, 640 px content width, 72 px height). `Questionnaire.tsx` renders it as a sibling of the animated question block, with the same two buttons it renders today. A small pure function in `questionnaire-state.ts` says when the bar is on screen.
+**What:** the "Anterior" and forward ("Próxima" or "Concluir") buttons of the questionnaire move out of the page flow into a bar fixed to the bottom of the screen, on every screen size. A new component, `QuestionnaireNavBar`, owns the bar markup (position, background, border, 640 px content width, 81 px height). `Questionnaire.tsx` renders it as a sibling of the animated question block, with the same two buttons it renders today. A small pure function in `questionnaire-state.ts` says when the bar is on screen.
 
 **Why:** the buttons follow the content, so on a 360 px by 640 px phone a question with five alternatives or a look duel pushes them below the fold and they move between questions (PRD Section 2). A fixed bar puts the next action in one place. The result page already uses the technique (`ResultView.tsx` line 218), so the design language is known. The question block is a framer-motion `motion.div` (it has a `transform`), and a transformed ancestor would turn `fixed` into "relative to the ancestor", so the bar must stay outside it; today the buttons already are siblings of that block.
 
@@ -12,7 +12,7 @@ PRD: docs/prd/PRD-Sticky-Quiz-Navigation.md · Scope covered: whole feature (no 
 
 **Included:**
 - Core functionality: the bar and its placement (PRD RF-01 Capabilities).
-- Output contract (Provides): the bar area, with its height (72 px) and its bottom clearance. It is exported as constants and a class string in `components/Diagnostico/QuestionnaireNavBar.tsx` (`NAV_BAR_HEIGHT_PX`, `NAV_BAR_CLEARANCE_CLASS`) and read by RF-02, which reserves the free space at the bottom of the page. RF-01 itself reserves a provisional space with the same constants, so the last alternative is not hidden between the two phases (inferred; RF-02 then owns the safe-area part and the tests of the clearance).
+- Output contract (Provides): the bar area, with its height (81 px) and its bottom clearance. It is exported as constants and a class string in `components/Diagnostico/QuestionnaireNavBar.tsx` (`NAV_BAR_HEIGHT_PX`, `NAV_BAR_CLEARANCE_CLASS`) and read by RF-02, which reserves the free space at the bottom of the page. RF-01 itself reserves a provisional space with the same constants, so the last alternative is not hidden between the two phases (inferred; RF-02 then owns the safe-area part and the tests of the clearance).
 - The messages "Tentando de novo…", "Sem conexão…" with "Tentar novamente", and the rejection message stay in the page content, above the bar, in the existing `aria-live` area.
 - Input contract (Consumes): none from another feature. It relies on the existing questionnaire (versions 1 and 2, `ForwardButton`, the look duels), which is already implemented.
 
@@ -23,7 +23,7 @@ PRD: docs/prd/PRD-Sticky-Quiz-Navigation.md · Scope covered: whole feature (no 
 **Requirements / Business Rules** (PRD RF-01 Capabilities):
 - The bar spans the full width, is fixed with its bottom edge on the bottom edge of the visible screen, has `bg-white` and a 1 px top border `border-neutral-200`. The buttons are inside a box limited to the 640 px content width of the questionnaire, centered.
 - The same behavior on every width: no breakpoint puts the buttons back at the end of the content (no `xl:static`, unlike the result bar).
-- Height 72 px (inferred): 16 px of padding above and below the 48 px buttons (`.btn` is `h-12`).
+- Height 81 px (inferred): 16 px of padding above and below the 48 px buttons (`.btn` is `h-12`), plus the 1 px top border. The PRD first said 72 px, which does not add up (16 + 48 + 16 = 80); corrected with the owner on 2026-12-14.
 - "Anterior" on the left, the forward button on the right. On the first question there is no "Anterior" and the forward button stays on the right (`justify-between` with an empty `<span />`, as today).
 - Every button behavior is unchanged: the forward button is disabled until the question is answered and while a save is in flight (`forwardDisabled`); on version 2 `ForwardButton` shows "Salvando…" with its spinner at a fixed width; version 1 keeps the plain button; "Anterior" is blocked while `transitionLock.current` is set.
 - Only existing design tokens: no new font or color.
@@ -72,13 +72,13 @@ flowchart LR
 | When the bar is shown | A pure function `showsNavBar` in `questionnaire-state.ts`, true only while a question is on display | An inline condition in the JSX | Same rule, but a named test proves criterion 10 without a browser |
 | Fixed technique | `position: fixed` with `inset-x-0 bottom-0` (as the result bar) | `position: sticky` at the end of the section | `fixed` follows the visible screen as the browser bar hides and stays put when the section is shorter than the screen; `sticky` would not stay at the bottom of a short page |
 | Width of the buttons box | `mx-auto max-w-[688px] px-6` (640 px of content plus the 24 px side padding of the site shell) | A full-width box | The buttons line up with the questionnaire on every width, as the PRD asks |
-| Messages | Stay in the page, above the bar | Move them into the bar | The bar keeps one height; a long message in a 72 px bar would grow it |
+| Messages | Stay in the page, above the bar | Move them into the bar | The bar keeps one height; a long message in an 81 px bar would grow it |
 
 **Assumptions** (all `(inferred)` unless stated; the Auto-Accept policy of batch mode took the recommended answer for every open question, and no PRD option was left unchosen):
 - (inferred) `z-40` is enough above the page content; nothing else in the diagnosis shell is fixed or sticky (no match for `fixed` in `components` and `app` besides `ResultView.tsx`).
 - (inferred) The transition line (`transitioning`) removes the bar for about 500 ms, as PRD criterion 10 says, so the bar is absent for that time even though the old buttons stayed (disabled) there. This is a visible change: the bar disappears and returns, which can look like a flicker on version 2. The browser check reports it; if it looks wrong the owner decides whether the bar stays during the line (it then needs the PRD to change). `disabled={transitioning}` on "Anterior" becomes always false and is removed; the `transitionLock` guard stays.
 - (inferred) A provisional bottom space on the section (bar height plus 16 px) is added here so the app is usable if RF-01 ships before RF-02. RF-02 replaces it with the safe-area-aware value.
-- (inferred) 72 px, 16 px of padding and 16 px of clearance come from the PRD marked inferred; nothing in the code fixes them.
+- (inferred) 81 px, 16 px of padding and 16 px of clearance come from the PRD marked inferred; nothing in the code fixes them.
 - (inferred) Tailwind arbitrary values (`max-w-[688px]`) are accepted by the project's Tailwind version: the code already uses `max-w-[640px]` and `min-h-[56px]`.
 
 **Traceability:** PRD Section 6 RF-01 Capabilities shaped Section 1 (rules) and Section 4; Experience shaped the UX flows and the verification script; Section 9 RF-01 criteria shaped Section 7. PRD Provides (the bar area) shaped the exported constants.
@@ -89,7 +89,7 @@ flowchart LR
 
 | File Path | New/Modified | Purpose | Key Responsibilities |
 |---|---|---|---|
-| `components/Diagnostico/QuestionnaireNavBar.tsx` | New | The fixed bar | Render the `fixed inset-x-0 bottom-0` wrapper with the white background and top border, the 688 px box, "Anterior" (or an empty `<span />` on the first question) and the forward button passed as `children`; export `NAV_BAR_HEIGHT_PX` (72) and `NAV_BAR_CLEARANCE_CLASS` (bottom space of the content) |
+| `components/Diagnostico/QuestionnaireNavBar.tsx` | New | The fixed bar | Render the `fixed inset-x-0 bottom-0` wrapper with the white background and top border, the 688 px box, "Anterior" (or an empty `<span />` on the first question) and the forward button passed as `children`; export `NAV_BAR_HEIGHT_PX` (81) and `NAV_BAR_CLEARANCE_CLASS` (bottom space of the content) |
 | `components/Diagnostico/Questionnaire.tsx` | Modified | Use the bar | Replace the `mt-6 flex ...` buttons row with `QuestionnaireNavBar` rendered after the messages area, only when `showsNavBar` is true; keep `ForwardButton` and the version 1 button as they are; drop `disabled={transitioning}` from "Anterior"; add the provisional bottom space to the section |
 
 **Rules**
@@ -116,7 +116,7 @@ export default function QuestionnaireNavBar(props: {
   backDisabled?: boolean; // reserved; "Anterior" is guarded by transitionLock in the page
   children: ReactNode;    // the forward button (ForwardButton or the plain button)
 }): JSX.Element;
-export const NAV_BAR_HEIGHT_PX = 72;
+export const NAV_BAR_HEIGHT_PX = 81;
 export function showsNavBar(state: { chapterOpen: number | null; transitioning: boolean }): boolean;
 ```
 
@@ -149,7 +149,7 @@ Proof: every criterion is `fake` (unit tests on markup and rules) plus the brows
 
 **Verification script** (a real browser, the app on the `APP_PORT` of `.env.local`, a registered attempt that reaches the questionnaire; run it on questionnaire version 2 and again on version 1 with `makeVersionOneLive`, restoring version 2 afterwards, and only when no other session runs the integration tests):
 
-1. Window 360 by 640. Open the questionnaire at question 1. Expect: the bar at the bottom edge with only "Próxima" on the right, disabled, no "Anterior". The bar is 72 px tall and its bottom edge is at 640 px. (criteria 1, 4)
+1. Window 360 by 640. Open the questionnaire at question 1. Expect: the bar at the bottom edge with only "Próxima" on the right, disabled, no "Anterior". The bar is 81 px tall and its bottom edge is at 640 px. (criteria 1, 4)
 2. Tap an alternative. Expect: "Próxima" enabled (on version 2 "Salvando…" first) and fully inside the screen with the page at the top, no scrolling. (criteria 1, 7)
 3. Tap "Próxima" and look at question 2. Expect: "Anterior" on the left and "Próxima" on the right. Repeat for all 15 questions; for each, the forward button ("Concluir" on question 15) is fully inside the screen with the page at the top. (criteria 1, 5)
 4. On a question with 5 alternatives, scroll the page down and up. Expect: the bar stays with its bottom edge on the screen bottom. (criterion 2)
