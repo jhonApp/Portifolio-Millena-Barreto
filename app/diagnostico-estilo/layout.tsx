@@ -1,7 +1,11 @@
+import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import Logo from "@/components/Logo";
 import Footer from "@/components/Footer";
 import PrivacyLink from "@/components/Diagnostico/PrivacyLink";
+
+// The bottom safe area (iPhone home indicator) only has a value when the page covers the whole screen.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 // Shell shared by every diagnosis page: logo only (no navigation menu, to keep the
 // customer focused on the purchase flow), privacy link and the site footer.

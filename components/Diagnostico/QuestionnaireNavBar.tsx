@@ -5,9 +5,13 @@ export const NAV_BAR_HEIGHT_PX = 81;
 
 /**
  * Space the page content leaves free at the bottom so the last alternative can be scrolled above
- * the bar: the bar height plus 16 px. Tailwind needs the literal class string.
+ * the bar: the bar height plus 16 px, plus the bottom safe area of the device (home indicator).
+ * Tailwind needs the literal class string, so a test keeps the number in step with the height.
  */
-export const NAV_BAR_CLEARANCE_CLASS = "pb-[97px]";
+export const NAV_BAR_CLEARANCE_CLASS = "pb-[calc(97px+env(safe-area-inset-bottom))]";
+
+/** The same space as a scroll margin, so a focused card or the title scrolls clear of the bar. */
+export const NAV_BAR_SCROLL_MARGIN_CLASS = "scroll-mb-[calc(97px+env(safe-area-inset-bottom))]";
 
 /**
  * The "Anterior" and forward buttons of the questionnaire, fixed to the bottom of the screen on every
@@ -24,8 +28,11 @@ export default function QuestionnaireNavBar({
   children: ReactNode;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white">
-      <div className="mx-auto flex max-w-[688px] items-center justify-between gap-4 px-6 py-4">
+    <nav
+      aria-label="Navegação do questionário"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white"
+    >
+      <div className="mx-auto flex max-w-[688px] items-center justify-between gap-4 px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {showBack ? (
           <button
             type="button"
@@ -39,6 +46,6 @@ export default function QuestionnaireNavBar({
         )}
         {children}
       </div>
-    </div>
+    </nav>
   );
 }

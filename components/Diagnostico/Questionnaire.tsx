@@ -9,7 +9,7 @@ import ForwardButton from "@/components/Diagnostico/ForwardButton";
 import { HandoffError, HandoffLoading } from "@/components/Diagnostico/HandoffScreen";
 import LookProgress from "@/components/Diagnostico/LookProgress";
 import QuestionTransition from "@/components/Diagnostico/QuestionTransition";
-import QuestionnaireNavBar, { NAV_BAR_CLEARANCE_CLASS } from "@/components/Diagnostico/QuestionnaireNavBar";
+import QuestionnaireNavBar, { NAV_BAR_CLEARANCE_CLASS, NAV_BAR_SCROLL_MARGIN_CLASS } from "@/components/Diagnostico/QuestionnaireNavBar";
 import { useHandoffNavigation } from "@/components/Diagnostico/use-handoff-navigation";
 import { chapterFor } from "@/lib/diagnostico/chapters";
 import { HANDOFF_COMPLETION_LABEL, LABEL_SAVING, QUESTION_TRANSITION_MS, scheduleAdvance } from "@/lib/diagnostico/loading";
@@ -257,7 +257,7 @@ export default function Questionnaire({
 
   // The card is marked by a border and by text ("1ª escolha"), never by color alone.
   const cardClass = (isSelected: boolean) =>
-    `flex min-h-[56px] cursor-pointer items-center rounded-lg border px-4 py-3 text-base leading-snug transition-colors focus-within:ring-2 focus-within:ring-accent ${
+    `${NAV_BAR_SCROLL_MARGIN_CLASS} flex min-h-[56px] cursor-pointer items-center rounded-lg border px-4 py-3 text-base leading-snug transition-colors focus-within:ring-2 focus-within:ring-accent ${
       isSelected ? "border-2 border-accent bg-accent/10 text-primary" : "border-neutral-300 text-secondary hover:border-accent"
     }`;
 
@@ -305,7 +305,7 @@ export default function Questionnaire({
           id={`question-${question.id}`}
           ref={headingRef}
           tabIndex={-1}
-          className="text-[22px] font-semibold leading-snug text-primary outline-none"
+          className={`${NAV_BAR_SCROLL_MARGIN_CLASS} text-[22px] font-semibold leading-snug text-primary outline-none`}
         >
           {question.text}
         </h2>
