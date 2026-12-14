@@ -6,7 +6,7 @@ The IDs RF-01 and RF-02 here are the ones of the sticky navigation PRD. They are
 
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
-| RF-01 | Fixed Navigation Bar | 1 | none | yes | 0/2 | 0/10 | n/a | spec ready | none |
+| RF-01 | Fixed Navigation Bar | 1 | none | yes | 1/2 | 0/10 | n/a | in progress | none |
 | RF-02 | Clear Space and Accessibility of the Bar | 2 | RF-01 | yes | 0/2 | 0/8 | n/a | spec ready | none |
 
 ## Criteria

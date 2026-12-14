@@ -140,6 +140,15 @@ export function usesTransitionLine(
 }
 
 /**
+ * True while a question is on display, so the fixed navigation bar is shown. It is removed on the
+ * chapter badge screen and on the 500 ms loading line between two questions; the hand-off screens
+ * return before the bar is reached.
+ */
+export function showsNavBar(state: { chapterOpen: number | null; transitioning: boolean }): boolean {
+  return state.chapterOpen === null && !state.transitioning;
+}
+
+/**
  * The chapter screen due when the customer moves on from the step at `fromIndex`, or null. It is due
  * when that step is the last one of its chapter, the whole chapter is saved and the screen has not
  * been shown yet in this visit (`seen` holds the chapter numbers already shown).

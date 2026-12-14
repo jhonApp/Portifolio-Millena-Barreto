@@ -10,6 +10,7 @@ import {
   hasChapters,
   segmentStates,
   showsSavingFeedback,
+  showsNavBar,
   isLastStepOfChapter,
   usesTransitionLine,
   nextChoices,
@@ -264,5 +265,13 @@ describe("chapter helpers", () => {
     const plain = steps.map((step) => ({ ...step, chapter: null }));
     expect(chapterToShow(plain, savedUpTo(15), 4, new Set())).toBeNull();
     expect(chapterToShow(plain, savedUpTo(15), 14, new Set())).toBeNull();
+  });
+});
+
+describe("the fixed navigation bar", () => {
+  it("the bar shows only while a question is on display", () => {
+    expect(showsNavBar({ chapterOpen: null, transitioning: false })).toBe(true);
+    expect(showsNavBar({ chapterOpen: 1, transitioning: false })).toBe(false);
+    expect(showsNavBar({ chapterOpen: null, transitioning: true })).toBe(false);
   });
 });
