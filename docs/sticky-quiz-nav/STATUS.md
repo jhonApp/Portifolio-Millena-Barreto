@@ -7,7 +7,7 @@ The IDs RF-01 and RF-02 here are the ones of the sticky navigation PRD. They are
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Fixed Navigation Bar | 1 | none | yes | 2/2 | 10/10 | n/a | success | 2026-12-14 @ c600247 |
-| RF-02 | Clear Space and Accessibility of the Bar | 2 | RF-01 | yes | 0/2 | 0/8 | n/a | spec ready | none |
+| RF-02 | Clear Space and Accessibility of the Bar | 2 | RF-01 | yes | 3/3 | 8/8 | n/a | success | 2026-12-14 @ cdacfe8 |
 
 ## Criteria
 
@@ -23,3 +23,14 @@ Last run: 2026-12-14 (verify-feature, commit c600247; browser script run in full
 - ✓ 8. Messages stay in the page above the bar (browser step 8; observation: below the fold at the top of the page)
 - ✓ 9. Look duel reachable with the bar visible (browser step 9)
 - ✓ 10. No bar on badge, transition line or hand-off (browser step 10; questionnaire-state.test.ts::the bar shows only while a question is on display)
+
+### RF-02. Clear Space and Accessibility of the Bar
+Last run: 2026-12-14 (verify-feature cycle 2, commit cdacfe8; browser script run in full on version 2)
+- ✓ 1. 97 px free at the bottom, also below the footer (questionnaire-nav-bar-view.test.ts::leaves the bar height plus 16 px free..., reserves the same space below the footer while the bar is mounted and releases it; browser at 360 x 640: footer bottom y 543, bar top y 559)
+- ✓ 2. Safe area in the bar and the free space, viewport-fit cover (unit tests; script step 2 with a 34 px safe area override: bar 115 px, background to the bottom edge)
+- ✓ 3. Bar after the alternatives, buttons 48 px (unit tests; script step 3: Tab order Anterior then Próxima, rings inside the screen)
+- ✓ 4. Title visible when focused (script step 4 at heights 640 and 480)
+- ✓ 5. Bar named Navegação do questionário, no aria-live in it (unit tests; script step 5)
+- ✓ 6. Bar follows the visible area (script step 6, heights 640, 560, 640: bar bottom = inner height)
+- ✓ 7. No animation in the bar (unit test; script step 7 with reduced motion)
+- ✓ Hand-off RF-01 to RF-02 (unit test; section padding 97 px, 131 px with a 34 px safe area)
