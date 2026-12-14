@@ -7,6 +7,7 @@ import QuestionnaireNavBar, {
   NAV_BAR_CLEARANCE_CLASS,
   NAV_BAR_HEIGHT_PX,
   NAV_BAR_SCROLL_MARGIN_CLASS,
+  reserveClearanceBelowPage,
 } from "@/components/Diagnostico/QuestionnaireNavBar";
 
 const forward = (label = "Próxima") =>
@@ -136,5 +137,15 @@ describe("the questionnaire navigation bar", () => {
   it("keeps the focused card and the title clear of the bar", () => {
     const source = readFileSync("components/Diagnostico/Questionnaire.tsx", "utf8");
     expect(source.match(/\$\{NAV_BAR_SCROLL_MARGIN_CLASS\}/g)?.length).toBe(2);
+  });
+
+  it("reserves the same space below the footer while the bar is mounted and releases it", () => {
+    // The footer is in the layout, after the questionnaire: without this its end stays under the bar.
+    const classes = new Set<string>();
+    const body = { classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) } };
+    const release = reserveClearanceBelowPage(body);
+    expect(Array.from(classes)).toEqual([NAV_BAR_CLEARANCE_CLASS]);
+    release();
+    expect(classes.size).toBe(0);
   });
 });

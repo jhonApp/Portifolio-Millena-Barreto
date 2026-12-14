@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 /** Height of the bar: 16 px of padding above and below the 48 px buttons (`btn` is `h-12`) plus the 1 px top border. */
 export const NAV_BAR_HEIGHT_PX = 81;
@@ -14,6 +14,17 @@ export const NAV_BAR_CLEARANCE_CLASS = "pb-[calc(97px+env(safe-area-inset-bottom
 export const NAV_BAR_SCROLL_MARGIN_CLASS = "scroll-mb-[calc(97px+env(safe-area-inset-bottom))]";
 
 /**
+ * The site footer comes after the questionnaire, in the layout, so the free space of the questionnaire
+ * alone leaves the end of the footer under the bar. This adds the same space below the footer and
+ * returns the function that takes it away again. It takes the element as a parameter so a test can
+ * pass a fake.
+ */
+export function reserveClearanceBelowPage(body: { classList: Pick<DOMTokenList, "add" | "remove"> }): () => void {
+  body.classList.add(NAV_BAR_CLEARANCE_CLASS);
+  return () => body.classList.remove(NAV_BAR_CLEARANCE_CLASS);
+}
+
+/**
  * The "Anterior" and forward buttons of the questionnaire, fixed to the bottom of the screen on every
  * width. It must stay outside the animated question block: a transformed ancestor would turn
  * "fixed" into "relative to the ancestor" (same reason as the bar of ResultView).
@@ -27,6 +38,9 @@ export default function QuestionnaireNavBar({
   onBack: () => void;
   children: ReactNode;
 }) {
+  // The space below the footer exists only while the bar is on screen.
+  useEffect(() => reserveClearanceBelowPage(document.body), []);
+
   return (
     <nav
       aria-label="Navegação do questionário"
