@@ -1,5 +1,52 @@
 # Evaluation: RF-02 Clear Space and Accessibility of the Bar
 
+## Cycle 2 of 4: success
+Date: 2026-12-14
+Commit evaluated: cdacfe8 (code identical to d56a2b0; later commits touch only docs), branch feat/sticky-quiz-nav-rf-02, base bc1252c
+Judging: deterministic only (spec complexity trivial, no live check, no gate fired)
+Overrides: none
+
+### Deterministic checks
+| Check | Result | Evidence |
+|---|---|---|
+| Full suite (lint, typecheck, tests) | pass | `npm run typecheck` clean; `npm run lint` only the known warnings; `npm test`: 76 files passed, 563 passed, 1 skipped |
+| Named tests exist and ran | pass | the full run includes `questionnaire-nav-bar-view.test.ts` and `viewport-fit.test.ts`, all passed (the new footer test too) |
+| Test diff against the base | pass | no test deleted or skipped; the one changed assertion (`py-4` to `pt-4` plus safe-area padding) follows the markup change |
+| Architecture contracts | pass | config not touched |
+| Component Overview | pass | 3 source files and 2 test files exist and match their roles |
+| Live evidence | n/a | spec has no live check |
+
+### Criteria
+- ✓ 1. 97 px free at the bottom, also below the footer (unit tests; script step 1 at 360 x 640, safe area 0: footer bottom y 543, bar top y 559, so the copyright line is 16 px above the bar; at 480 high: 383 against 399; with a 34 px safe area at 640 high: 509 against 525; privacy link about 494 px above the bar; last alternative about 818 px above the bar, 766 px on duels)
+- ✓ 2. Safe area, viewport-fit cover (viewport tag `width=device-width, initial-scale=1, viewport-fit=cover`; with a 34 px safe area override the bar grew 81 to 115 px, bottom padding 50 px, white background to the bottom edge, buttons end 16 px above it; section padding 131 px)
+- ✓ 3. Bar after the alternatives, buttons 48 px (script step 3 on question 3: Tab from the last alternative went to "Anterior" then "Próxima", both 48 px tall with the browser focus ring inside the bar; Shift+Tab back left the card 192 px above the bar)
+- ✓ 4. Title visible when focused (questions 2 to 15 at 360 x 640 with the title focused and above the bar every time; at a window height of 480, with and without the safe area, questions 2 to 6 the same; scroll margin 131 px)
+- ✓ 5. Bar named, no aria-live in it (one navigation landmark "Navegação do questionário" holding only "Próxima" on question 1; offline message and "Tentar novamente" outside it, 0 live areas inside)
+- ✓ 6. Bar follows the visible area (mobile emulation, heights 640, 560, 640: bar bottom equal to the inner height, position fixed)
+- ✓ 7. No animation (reduced motion on, 20 ms sampling through an answer, a question change and the saving state: one single state `559|81|1|0s|none|none`; no running animation)
+- ✓ Hand-off RF-01 to RF-02 (unit test passed; section padding 97 px, 131 px with 34 px)
+
+### Application run
+- Dev server on port 3001 (already running, not started by this session); headless Chromium through Playwright at 360 x 640, 360 x 480 and 360 x 640 mobile emulation; questionnaire version 2 only (as the owner allowed). 7 registrations through the public route; the 7 throwaway customers (`rf02-...@example.com`) and their attempts and answers were deleted afterwards (0 left). Published version stayed 2.
+- Script steps 1 to 7: ok. The cycle 1 finding (footer under the bar) is fixed.
+- Observation: no question has 5 alternatives; 4 alternatives and duels were used.
+- Observation: question 1 at height 480 shows the title partly behind the bar until the customer scrolls, because question 1 does not take the focus. Not a spec requirement.
+
+### Gates
+- money, prod-data, schema, adr, security, dependencies, architecture-contract: not fired. `gate-approval.md` run 2 (judged commit 8bd8816) says `not fired` for all; the commits after it touch only docs.
+
+### Findings
+- none
+
+### Soft-fails
+- none
+
+### What I did not verify
+- A real iPhone or in-app browser: the home indicator and the address bar hiding were checked only through Chrome DevTools emulation.
+- Questionnaire version 1 (the owner allowed version 2 only).
+- A screen reader reading the landmark (the accessibility tree was read).
+- The on-screen keyboard (no field exists).
+
 ## Cycle 1 of 4: failed evaluation
 Date: 2026-12-14
 Commit evaluated: 9651eb4 (code identical to 52f7f54; the later commits touch only docs), branch feat/sticky-quiz-nav-rf-02, base bc1252c

@@ -7,7 +7,7 @@ The IDs RF-01 and RF-02 here are the ones of the sticky navigation PRD. They are
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Fixed Navigation Bar | 1 | none | yes | 2/2 | 10/10 | n/a | success | 2026-12-14 @ c600247 |
-| RF-02 | Clear Space and Accessibility of the Bar | 2 | RF-01 | yes | 3/3 | 8/8 | n/a | implemented | 2026-12-14 @ d56a2b0 |
+| RF-02 | Clear Space and Accessibility of the Bar | 2 | RF-01 | yes | 3/3 | 8/8 | n/a | success | 2026-12-14 @ cdacfe8 |
 
 ## Criteria
 
@@ -25,7 +25,7 @@ Last run: 2026-12-14 (verify-feature, commit c600247; browser script run in full
 - ✓ 10. No bar on badge, transition line or hand-off (browser step 10; questionnaire-state.test.ts::the bar shows only while a question is on display)
 
 ### RF-02. Clear Space and Accessibility of the Bar
-Last run: 2026-12-14 (implement-feature rework of the cycle 1 finding: footer clearance; verify-feature cycle 1 had run the browser script in full on version 2)
+Last run: 2026-12-14 (verify-feature cycle 2, commit cdacfe8; browser script run in full on version 2)
 - ✓ 1. 97 px free at the bottom, also below the footer (questionnaire-nav-bar-view.test.ts::leaves the bar height plus 16 px free..., reserves the same space below the footer while the bar is mounted and releases it; browser at 360 x 640: footer bottom y 543, bar top y 559)
 - ✓ 2. Safe area in the bar and the free space, viewport-fit cover (unit tests; script step 2 with a 34 px safe area override: bar 115 px, background to the bottom edge)
 - ✓ 3. Bar after the alternatives, buttons 48 px (unit tests; script step 3: Tab order Anterior then Próxima, rings inside the screen)
