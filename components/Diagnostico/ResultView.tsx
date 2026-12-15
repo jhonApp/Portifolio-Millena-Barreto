@@ -8,6 +8,7 @@ import { STYLE_LABELS, type Style } from "@/lib/diagnostico/constants";
 import type { DiagnosisContent } from "@/lib/diagnostico/schemas/diagnosis-content";
 import type { ResultImages } from "@/lib/diagnostico/style-images";
 import ResultGalleryRow from "@/components/Diagnostico/ResultGalleryRow";
+import ResultInspiration from "@/components/Diagnostico/ResultInspiration";
 import { EMPTY_RESULT_GALLERY, type ResultGallery } from "@/lib/diagnostico/result-gallery-types";
 
 type Props = {
@@ -35,13 +36,10 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
   ];
   const predominantName = STYLE_LABELS[content.predominant.style as Style];
   const secondaryName = STYLE_LABELS[content.secondary.style as Style];
-  // Interim (RF-01 of the larger gallery): the rows below still hold their old number of photos until the
-  // result screen feature lays out the larger gallery. It removes these three cuts.
-  const predominantLooks = gallery["predominant-looks"].slice(0, 3);
-  const secondaryLooks = gallery["secondary-looks"].slice(0, 2);
-  const predominantAccessories = gallery["predominant-accessories"].slice(0, 3);
-  const hasSecondaryLooks = secondaryLooks.length > 0;
-  const hasAccessoryPhotos = predominantAccessories.length > 0;
+  // A reserved slot image shows only when its place has no photos at all (not when photos fail to load).
+  const hasSecondaryLooks = gallery["secondary-looks"].length > 0;
+  const hasPiecesLooks = gallery["predominant-pieces-looks"].length > 0;
+  const hasAccessoryPhotos = gallery["predominant-accessories"].length > 0;
 
   async function download() {
     setDownloading(true);
@@ -109,6 +107,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
       <section className="mt-10">
         <h2 className="font-primary text-[28px] text-primary">{result.title}</h2>
         <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[0]}</p>
+        <ResultGalleryRow place="predominant-looks" photos={gallery["predominant-looks"]} styleName={predominantName} />
         <div className="mt-3 flex items-start gap-4">
           {images.secondary && !hasSecondaryLooks ? (
             <Image
@@ -123,9 +122,18 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
           ) : null}
           <p className="min-w-0 text-base leading-relaxed text-secondary">{result.paragraphs[1]}</p>
         </div>
-        <ResultGalleryRow place="secondary-looks" photos={secondaryLooks} styleName={secondaryName} />
+        <ResultGalleryRow
+          place="secondary-looks"
+          photos={gallery["secondary-looks"]}
+          styleName={secondaryName}
+          perRow={2}
+        />
         <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[2]}</p>
-        <ResultGalleryRow place="predominant-looks" photos={predominantLooks} styleName={predominantName} />
+        <ResultGalleryRow
+          place="secondary-accessories"
+          photos={gallery["secondary-accessories"]}
+          styleName={secondaryName}
+        />
       </section>
 
       <section className="mt-10">
@@ -141,7 +149,12 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
             </li>
           ))}
         </ul>
-        {images.pieces ? (
+        <ResultGalleryRow
+          place="predominant-pieces-looks"
+          photos={gallery["predominant-pieces-looks"]}
+          styleName={predominantName}
+        />
+        {images.pieces && !hasPiecesLooks ? (
           <Image
             src={images.pieces.src}
             width={images.pieces.width}
@@ -169,7 +182,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
         </ul>
         <ResultGalleryRow
           place="predominant-accessories"
-          photos={predominantAccessories}
+          photos={gallery["predominant-accessories"]}
           styleName={predominantName}
         />
         {images.accessories && !hasAccessoryPhotos ? (
@@ -189,6 +202,8 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
         <h2 className="font-primary text-[28px] text-primary">{guidance.title}</h2>
         <p className="mt-3 text-base leading-relaxed text-secondary">{guidance.paragraphs[0]}</p>
       </section>
+
+      <ResultInspiration photos={gallery["inspiration-looks"]} />
 
       <p className="mt-10 text-center text-sm text-secondary">
         Enviamos o seu diagnóstico por e-mail. Confira a caixa de entrada, o spam ou o lixo eletrônico.

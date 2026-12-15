@@ -7,7 +7,7 @@ The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They ar
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-15 @ f54d025 |
-| RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 0/3 | 0/12 | n/a | spec ready | none |
+| RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 3/3 | 12/12 | n/a | success | 2026-12-15 @ bffc829 |
 | RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 0/3 | 0/7 | n/a | spec ready | none |
 
 ## Criteria
@@ -28,7 +28,19 @@ Last run: 2026-12-15, commit f54d025 (verify-feature, cycle 1)
 - Cross-feature criteria are proven by RF-02 and RF-03.
 
 ### RF-02. Larger Gallery on the Result Screen
-Not run yet. 10 criteria and 2 cross-feature criteria in `RF-02-larger-gallery-on-the-result-screen/spec.md` Section 7.
+Last run: 2026-12-15, commit bffc829 (verify-feature, cycle 1)
+- ✓ 1. 6 predominant looks as 2 rows of 3, whole, with alt (unit tests; browser step 1)
+- ✓ 2. 4 secondary looks as 2 rows of 2, thumbnail gone (unit; browser step 2)
+- ✓ 3. 3 pieces looks in a row, no empty slot (unit; browser step 3)
+- ✓ 4. 6 accessories in 2 rows of 3, 3 secondary accessories in a row of 3 (unit; browser step 3)
+- ✓ 5. Inspiration block with title, style name and 2 looks per style (unit; browser step 4)
+- ✓ 6. 360 px: 99 px photos, no sideways scroll; 1280 px inside the 640 px column (browser step 5)
+- ✓ 7. Reserved space and lazy loading, titles do not move (unit; browser step 6)
+- ✓ 8. Place with no photos renders as today (unit, all 6 styles; not run in the browser, no switch)
+- ✓ 9. Every photo failing keeps texts, cover and PDF button, no empty row or title (unit; browser step 8)
+- ✓ 10. Fewer photos, same photo width (unit; browser step 7)
+- ✓ Hand-off tests (RF-01 to screen, screen equal to the PDF selection) pass.
+- Full suites (fresh): 612 unit and 548 integration tests pass; typecheck clean; lint at the 6 known warnings.
 
 ### RF-03. Larger Gallery in the PDF
 Not run yet. 5 criteria and 2 cross-feature criteria in `RF-03-larger-gallery-in-the-pdf/spec.md` Section 7. Open: the size limit of the PDF bucket (see its spec).

@@ -33,28 +33,30 @@ const content: DiagnosisContent = {
   ],
 };
 
-function galleryOf(counts: Partial<Record<ResultGalleryPlace, number>>): ResultGallery {
+const FULL: Record<ResultGalleryPlace, number> = {
+  "predominant-looks": 6,
+  "secondary-looks": 4,
+  "predominant-accessories": 6,
+  "predominant-pieces-looks": 3,
+  "secondary-accessories": 3,
+  "inspiration-looks": 4,
+};
+
+function galleryOf(counts: Partial<Record<ResultGalleryPlace, number>> = {}): ResultGallery {
   const gallery: ResultGallery = { ...EMPTY_RESULT_GALLERY };
   for (const place of Object.keys(gallery) as ResultGalleryPlace[]) {
-    // The screen still lays out the old three rows (the larger gallery comes with its own feature).
-    const count = counts[place] ?? SCREEN_ROWS[place] ?? 0;
+    const count = counts[place] ?? FULL[place];
     gallery[place] = Array.from({ length: count }, (_, i) => ({
       place,
       position: i + 1,
       src: resultPhotoPath(TOKEN, place, i + 1),
       width: 640,
       height: 960,
+      ...(place === "inspiration-looks" ? { style: i < 2 ? ("criativo" as const) : ("elegante" as const) } : {}),
     }));
   }
   return gallery;
 }
-
-// What the screen shows today: the places of the larger gallery that have no row yet are empty.
-const SCREEN_ROWS: Partial<Record<ResultGalleryPlace, number>> = {
-  "predominant-looks": 3,
-  "secondary-looks": 2,
-  "predominant-accessories": 3,
-};
 
 const noImages: ResultImages = { predominant: null, secondary: null, pieces: null, accessories: null };
 
@@ -70,73 +72,108 @@ const indexOf = (html: string, text: string) => {
   return at;
 };
 
+const placeTags = (html: string, place: string) =>
+  galleryTags(html).filter((tag) => (attr(tag, "src") ?? "").includes(`/${place}/`));
+const SLOT_ALT = "Look de referência do estilo Dramático, o seu segundo estilo";
+
 describe("the gallery rows of the result screen", () => {
-  it("shows a row of 3 looks in the predominant style section, each with its alternative text", () => {
-    const html = render(galleryOf({}));
-    const tags = galleryTags(html).filter((tag) => (attr(tag, "src") ?? "").includes("/predominant-looks/"));
-    expect(tags).toHaveLength(3);
-    tags.forEach((tag, i) =>
-      expect(attr(tag, "alt")).toBe(`Look de referência do estilo Romântico (${i + 1} de 3)`),
-    );
-    const section = indexOf(html, "Seu resultado");
-    const lastParagraph = indexOf(html, "Os dois se encontram.");
-    const next = indexOf(html, "Peças que combinam com você");
+  it("shows the 6 predominant looks as 2 rows of 3, each with its alternative text, after the predominant text", () => {
+    const html = render(galleryOf());
+    const tags = placeTags(html, "predominant-looks");
+    expect(tags).toHaveLength(6);
+    tags.forEach((tag, i) => expect(attr(tag, "alt")).toBe(`Look de referência do estilo Romântico (${i + 1} de 6)`));
     const first = html.indexOf("/predominant-looks/1");
-    expect(first).toBeGreaterThan(lastParagraph);
-    expect(first).toBeGreaterThan(section);
-    expect(first).toBeLessThan(next);
+    expect(first).toBeGreaterThan(indexOf(html, "Maria, o seu estilo predominante é o Romântico."));
+    expect(html.indexOf("/predominant-looks/6")).toBeLessThan(indexOf(html, "O seu segundo estilo é o Dramático."));
+    // 2 rows of 3: the markup of the place holds two flex rows.
+    const block = html.slice(first - 400, html.indexOf("/predominant-looks/6") + 200);
+    expect((block.match(/flex items-start justify-center gap-2/g) ?? []).length).toBe(2);
   });
 
-  it("shows the 2 secondary looks after the second style text and not the thumbnail", () => {
-    const html = render(galleryOf({}));
-    const tags = galleryTags(html).filter((tag) => (attr(tag, "src") ?? "").includes("/secondary-looks/"));
-    expect(tags).toHaveLength(2);
-    expect(attr(tags[0], "alt")).toBe("Look de referência do estilo Dramático, o seu segundo estilo (1 de 2)");
+  it("shows the 4 secondary looks as 2 rows of 2 after the second style text and not the thumbnail", () => {
+    const html = render(galleryOf());
+    const tags = placeTags(html, "secondary-looks");
+    expect(tags).toHaveLength(4);
+    expect(attr(tags[0], "alt")).toBe("Look de referência do estilo Dramático, o seu segundo estilo (1 de 4)");
     expect(html.indexOf("/secondary-looks/1")).toBeGreaterThan(indexOf(html, "O seu segundo estilo é o Dramático."));
-    expect(html.indexOf("/secondary-looks/2")).toBeLessThan(indexOf(html, "Os dois se encontram."));
-    expect(imgTags(html).some((tag) => attr(tag, "alt") === "Look de referência do estilo Dramático, o seu segundo estilo")).toBe(false);
+    expect(html.indexOf("/secondary-looks/4")).toBeLessThan(indexOf(html, "Os dois se encontram."));
+    expect(imgTags(html).some((tag) => attr(tag, "alt") === SLOT_ALT)).toBe(false);
   });
 
   it("keeps the thumbnail when there are no secondary looks", () => {
     const html = render(galleryOf({ "secondary-looks": 0 }));
-    expect(imgTags(html).some((tag) => attr(tag, "alt") === "Look de referência do estilo Dramático, o seu segundo estilo")).toBe(
-      true,
-    );
+    expect(imgTags(html).some((tag) => attr(tag, "alt") === SLOT_ALT)).toBe(true);
   });
 
-  it("shows a row of 3 accessories in the accessories section in place of the empty slot", () => {
-    const slot = { src: "/assets/diagnostic/romantico-acessorios.jpg", width: 800, height: 1000 };
-    const html = render(galleryOf({}), { ...resultImagesFor("romantico", "dramatico"), accessories: slot });
-    const tags = galleryTags(html).filter((tag) => (attr(tag, "src") ?? "").includes("/predominant-accessories/"));
+  it("shows a row of 3 pieces looks after the pieces list in place of the slot", () => {
+    const slot = { src: "/assets/diagnostic/romantico-pecas.jpg", width: 800, height: 1000 };
+    const images = { ...resultImagesFor("romantico", "dramatico"), pieces: slot };
+    const html = render(galleryOf(), images);
+    const tags = placeTags(html, "predominant-pieces-looks");
     expect(tags).toHaveLength(3);
-    expect(attr(tags[2], "alt")).toBe("Acessório de referência do estilo Romântico (3 de 3)");
+    expect(attr(tags[0], "alt")).toBe("Look com as peças do estilo Romântico (1 de 3)");
+    expect(html).not.toContain("romantico-pecas.jpg");
+    expect(html.indexOf("/predominant-pieces-looks/1")).toBeGreaterThan(indexOf(html, ">d<"));
+    expect(html.indexOf("/predominant-pieces-looks/3")).toBeLessThan(indexOf(html, "Acessórios e complementos"));
+    // Without pieces looks the slot image comes back.
+    expect(render(galleryOf({ "predominant-pieces-looks": 0 }), images)).toContain("romantico-pecas.jpg");
+  });
+
+  it("shows 2 rows of 3 accessories in the accessories section in place of the slot", () => {
+    const slot = { src: "/assets/diagnostic/romantico-acessorios.jpg", width: 800, height: 1000 };
+    const images = { ...resultImagesFor("romantico", "dramatico"), accessories: slot };
+    const html = render(galleryOf(), images);
+    const tags = placeTags(html, "predominant-accessories");
+    expect(tags).toHaveLength(6);
+    expect(attr(tags[5], "alt")).toBe("Acessório de referência do estilo Romântico (6 de 6)");
     expect(html).not.toContain("romantico-acessorios.jpg");
     expect(html.indexOf("/predominant-accessories/1")).toBeGreaterThan(indexOf(html, "Intro dos acessórios."));
-    expect(html.indexOf("/predominant-accessories/1")).toBeLessThan(indexOf(html, "Uma orientação especial"));
+    expect(html.indexOf("/predominant-accessories/6")).toBeLessThan(indexOf(html, "Uma orientação especial"));
+    expect(render(galleryOf({ "predominant-accessories": 0 }), images)).toContain("romantico-acessorios.jpg");
   });
 
-  it("each photo is a third of the column minus the gaps and the row does not overflow", () => {
-    const html = render(galleryOf({}));
-    expect(html).toContain("w-[calc((100%-1rem)/3)]");
+  it("shows a row of 3 second style accessories after the combination paragraph", () => {
+    const html = render(galleryOf());
+    const tags = placeTags(html, "secondary-accessories");
+    expect(tags).toHaveLength(3);
+    expect(attr(tags[0], "alt")).toBe("Acessório de referência do estilo Dramático, o seu segundo estilo (1 de 3)");
+    expect(html.indexOf("/secondary-accessories/1")).toBeGreaterThan(indexOf(html, "Os dois se encontram."));
+    expect(html.indexOf("/secondary-accessories/3")).toBeLessThan(indexOf(html, "Peças que combinam com você"));
+  });
+
+  it("puts the inspiration block after the guidance and before the e-mail notice", () => {
+    const html = render(galleryOf());
+    expect(indexOf(html, "Para se inspirar também")).toBeGreaterThan(indexOf(html, "Maria, uma orientação."));
+    expect(indexOf(html, "Para se inspirar também")).toBeLessThan(indexOf(html, "Enviamos o seu diagnóstico"));
+    expect(placeTags(html, "inspiration-looks")).toHaveLength(4);
+  });
+
+  it("each photo is a third of the column minus the gaps in rows of 3 and of 2", () => {
+    const html = render(galleryOf());
+    const widths = html.match(/w-\[calc\(\(100%-1rem\)\/3\)\]/g) ?? [];
+    expect(widths).toHaveLength(6 + 4 + 6 + 3 + 3 + 4);
     expect(html).toContain("gap-2");
     expect(html).not.toMatch(/overflow-x-(scroll|auto)/);
   });
 
-  it("every photo carries its width and height and a full-width auto-height class", () => {
-    for (const tag of galleryTags(render(galleryOf({})))) {
+  it("every photo carries its width and height, lazy loading and no priority", () => {
+    const tags = galleryTags(render(galleryOf()));
+    expect(tags).toHaveLength(26);
+    for (const tag of tags) {
       expect(attr(tag, "width")).toBe("640");
       expect(attr(tag, "height")).toBe("960");
       expect(tag).toContain("h-auto");
       expect(tag).toContain("w-full");
       expect(tag).toContain('loading="lazy"');
       expect(tag).not.toContain("object-cover");
+      expect(tag).not.toContain("fetchPriority");
     }
   });
 
   it("a row of 2 uses the same photo width as a row of 3", () => {
     const html = render(galleryOf({ "predominant-looks": 2 }));
     const widths = html.match(/w-\[calc\(\(100%-1rem\)\/3\)\]/g) ?? [];
-    expect(widths).toHaveLength(2 + 2 + 3);
+    expect(widths).toHaveLength(2 + 4 + 6 + 3 + 3 + 4);
     expect(html).toContain("justify-center");
   });
 
@@ -154,23 +191,27 @@ describe("the gallery rows of the result screen", () => {
         createElement(ResultView, { token: TOKEN, content: variant, hasPdf: true, images, gallery: EMPTY_RESULT_GALLERY }),
       );
       expect(empty).toBe(without);
+      expect(without).not.toContain("/result/gallery/");
+      expect(without).not.toContain("Para se inspirar também");
     }
     expect(render(undefined, noImages)).toBe(render(EMPTY_RESULT_GALLERY, noImages));
   });
 
   it("a row whose photos all failed renders nothing", () => {
-    const photos = galleryOf({})["predominant-looks"];
-    expect(visiblePhotos(photos, new Set([1, 2, 3]))).toEqual([]);
-    expect(visiblePhotos(photos, new Set([2])).map((photo) => photo.position)).toEqual([1, 3]);
-    expect(visiblePhotos(photos, new Set())).toHaveLength(3);
+    const photos = galleryOf()["predominant-looks"];
+    expect(visiblePhotos(photos, new Set([1, 2, 3, 4, 5, 6]))).toEqual([]);
+    expect(visiblePhotos(photos, new Set([2])).map((photo) => photo.position)).toEqual([1, 3, 4, 5, 6]);
+    expect(visiblePhotos(photos, new Set())).toHaveLength(6);
   });
 
   it("the markup holds no file name, folder or attempt identifier", () => {
-    const addresses = galleryTags(render(galleryOf({}))).map((tag) => attr(tag, "src") ?? "");
-    expect(addresses).toHaveLength(8);
+    const addresses = galleryTags(render(galleryOf())).map((tag) => attr(tag, "src") ?? "");
+    expect(addresses).toHaveLength(26);
     for (const address of addresses) {
       expect(address).toMatch(
-        new RegExp(`^/api/diagnostico/result/gallery/${TOKEN}/(predominant-looks|secondary-looks|predominant-accessories)/[1-3]$`),
+        new RegExp(
+          `^/api/diagnostico/result/gallery/${TOKEN}/(predominant-looks|secondary-looks|predominant-accessories|predominant-pieces-looks|secondary-accessories|inspiration-looks)/[1-9]$`,
+        ),
       );
     }
   });
