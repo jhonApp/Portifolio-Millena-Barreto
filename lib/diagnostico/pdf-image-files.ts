@@ -6,8 +6,8 @@ import type { Style } from "./constants";
 export const PDF_IMAGE_FILES: Record<Style, string> = {
   esportivo_natural: "esportivo/esportivo_natural.jpg",
   tradicional: "tradicional/looks/tradicional.jpg",
-  elegante: "elegante.jpg",
+  elegante: "elegante/acessorio/elegante.jpg",
   romantico: "romantico/looks/romantico.jpg",
   criativo: "criativo/looks/criativo.jpg",
-  dramatico: "dramatico.jpg",
+  dramatico: "dramatico/look/look-7-acessorio-dramatico.jpg",
 };
