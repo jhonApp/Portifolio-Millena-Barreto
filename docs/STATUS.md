@@ -15,6 +15,7 @@ Each initiative has its own PRD, its own `STATUS.md` and its own RF numbering. T
 | Tester access link | `docs/prd/PRD-Tester-Access-Link.md` | `docs/tester-access/STATUS.md` |
 | PDF style gallery | `docs/prd/PRD-PDF-Gallery.md` | `docs/pdf-gallery/STATUS.md` |
 | Sticky quiz navigation bar | `docs/prd/PRD-Sticky-Quiz-Navigation.md` | `docs/sticky-quiz-nav/STATUS.md` |
+| Gallery photos on the result screen | `docs/prd/PRD-Result-Gallery.md` | `docs/result-gallery/STATUS.md` |
 
 Features that wait on a human (live provider checks, keys, product decisions) are marked `needs human` or `pending` in the Status and Live columns. The agent stops at those and reports; see "Where the agent stops and asks" in `CLAUDE.md`.
 
