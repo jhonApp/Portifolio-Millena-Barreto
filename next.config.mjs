@@ -23,10 +23,10 @@ const pdfFonts = [
 const coverFiles = [
   "./assets/pdf-images/esportivo/esportivo_natural.jpg",
   "./assets/pdf-images/tradicional/looks/tradicional.jpg",
-  "./assets/pdf-images/elegante.jpg",
+  "./assets/pdf-images/elegante/acessorio/elegante.jpg",
   "./assets/pdf-images/romantico/looks/romantico.jpg",
   "./assets/pdf-images/criativo/looks/criativo.jpg",
-  "./assets/pdf-images/dramatico.jpg",
+  "./assets/pdf-images/dramatico/look/look-7-acessorio-dramatico.jpg",
 ];
 
 // Every route that can render the PDF carries the fonts, the gallery light copies (RF-01) and the
