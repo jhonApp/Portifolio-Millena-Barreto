@@ -6,7 +6,7 @@ The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They ar
 
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
-| RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 0/3 | 0/10 | n/a | spec ready | none |
+| RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 1/3 | 0/10 | n/a | in progress | none |
 | RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 0/3 | 0/12 | n/a | spec ready | none |
 | RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 0/3 | 0/7 | n/a | spec ready | none |
 

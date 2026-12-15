@@ -55,3 +55,15 @@ export const romanticoFive = freeze([
   ...makeImages("romantico", "accessory", "oculos", 5),
   ...makeImages("tradicional", "look", null, 10),
 ]);
+
+/** All six styles, so the inspiration looks have styles to draw from. */
+export const fullInventory = freeze([
+  ...realInventory,
+  ...makeImages("elegante", "look", null, 9),
+  ...makeImages("elegante", "accessory", "outro", 9),
+  ...makeImages("dramatico", "look", null, 12),
+  ...makeImages("dramatico", "accessory", "outro", 10),
+  ...makeImages("criativo", "accessory", "bolsa", 4),
+  ...makeImages("criativo", "accessory", "colar", 3),
+  ...makeImages("romantico", "accessory", "bolsa", 2),
+]);
