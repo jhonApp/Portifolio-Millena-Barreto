@@ -2,13 +2,14 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { STYLES, type Style } from "@/lib/diagnostico/constants";
+import { DIAGNOSIS_PDF_MAX_BYTES, STYLES, type Style } from "@/lib/diagnostico/constants";
 import { composeDiagnosis, type ContentTemplate } from "@/lib/diagnostico/diagnosis-composer";
 import { pdfStyleImage } from "@/lib/diagnostico/diagnosis-pdf";
 import { PDF_GALLERY } from "@/lib/diagnostico/pdf-gallery-manifest";
 import { PDF_IMAGE_FILES } from "@/lib/diagnostico/pdf-image-files";
 import { renderDiagnosisPdf } from "@/lib/diagnostico/render-diagnosis-pdf";
 import type { DiagnosisContent } from "@/lib/diagnostico/schemas/diagnosis-content";
+import { heaviestSelection } from "./pdf-gallery-helpers";
 
 const source = JSON.parse(readFileSync("docs/questions/RF-07-diagnosis-content-and-pdf-generation/content-source.json", "utf8"));
 const REAL_DIR = path.join(process.cwd(), "assets", "pdf-images");
@@ -102,8 +103,9 @@ describe("the images of the diagnosis PDF", () => {
       customerName: "Maria Souza Lima",
       attemptId: ATTEMPT_ID,
     });
-    // 3 looks and 3 accessories of the predominant style, 2 looks of the secondary.
-    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 3, 3, 2, 0]);
+    // Page 2: 6 looks; page 5: 3 pieces looks; page 6: 6 accessories; page 7: 4 looks and 3 accessories of the
+    // secondary style; page 8: 2 looks of each of the 4 other styles; page 9: the closing page.
+    expect(await imagesPerPage(pdf)).toEqual([1, 7, 1, 2, 3, 6, 7, 8, 0]);
   }, 60_000);
 
   it("a style whose file is missing does not fail the PDF: that place is left without an image", async () => {
@@ -130,34 +132,23 @@ describe("the images of the diagnosis PDF", () => {
     expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 0, 0, 0, 0]);
   }, 60_000);
 
-  it("the worst case with the gallery is under 1.5 MB and renders in 10 s or less", async () => {
-    // The heaviest files of one style (3 looks, 3 accessories) and the 2 heaviest looks of another.
-    const size = (file: string) => statSync(path.join(process.cwd(), "assets", "pdf-gallery", file)).size;
-    const heaviest = (style: Style, kind: "look" | "accessory", count: number) =>
-      PDF_GALLERY.filter((g) => g.style === style && g.kind === kind)
-        .sort((a, b) => size(b.file) - size(a.file))
-        .slice(0, count);
-    const withImages = ALL.filter((s) => PDF_GALLERY.some((g) => g.style === s));
-    for (const predominant of withImages) {
-      for (const secondary of withImages.filter((s) => s !== predominant)) {
-        const selection = {
-          predominantLooks: heaviest(predominant, "look", 3),
-          predominantAccessories: heaviest(predominant, "accessory", 3),
-          secondaryLooks: heaviest(secondary, "look", 2),
-          predominantPiecesLooks: [],
-          secondaryAccessories: [],
-          inspirationLooks: [],
-        };
-        const { DiagnosisDocument } = await import("@/lib/diagnostico/diagnosis-pdf");
-        const { renderToBuffer } = await import("@react-pdf/renderer");
-        const { createElement } = await import("react");
-        const started = Date.now();
-        const pdf = await renderToBuffer(
-          createElement(DiagnosisDocument, { content: compose(predominant, secondary), customerName: "Maria Souza Lima", gallery: selection }) as never,
-        );
-        expect(Date.now() - started, `${predominant} > ${secondary}: time`).toBeLessThanOrEqual(10_000);
-        expect(pdf.length, `${predominant} > ${secondary}: size`).toBeLessThan(1.5 * 1024 * 1024);
-      }
+  it("the worst case with the gallery is under the 5 MB limit and renders in 10 s or less", async () => {
+    // The heaviest files of every place; every style is the predominant once (the pages test covers every pair).
+    const { DiagnosisDocument } = await import("@/lib/diagnostico/diagnosis-pdf");
+    const { renderToBuffer } = await import("@react-pdf/renderer");
+    const { createElement } = await import("react");
+    for (const [index, predominant] of Array.from(ALL.entries())) {
+      const secondary = ALL[(index + 1) % ALL.length];
+      const started = Date.now();
+      const pdf = await renderToBuffer(
+        createElement(DiagnosisDocument, {
+          content: compose(predominant, secondary),
+          customerName: "Maria Souza Lima",
+          gallery: heaviestSelection(predominant, secondary),
+        }) as never,
+      );
+      expect(Date.now() - started, `${predominant} > ${secondary}: time`).toBeLessThanOrEqual(10_000);
+      expect(pdf.length, `${predominant} > ${secondary}: size`).toBeLessThanOrEqual(DIAGNOSIS_PDF_MAX_BYTES);
     }
   }, 120_000);
 });

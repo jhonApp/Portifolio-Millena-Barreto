@@ -3,6 +3,7 @@ import path from "node:path";
 import { Document, Font, Image, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { CONSULTANCY_CTA } from "./consultancy-cta";
 import { STYLES, STYLE_LABELS, type Style } from "./constants";
+import { GALLERY_ROWS, layoutRow, type GalleryRowSpec } from "./pdf-gallery-layout";
 import { loadGalleryPhotos, type LoadedPhoto } from "./pdf-gallery-photos";
 import type { GallerySelection } from "./pdf-gallery-selection";
 import { PDF_IMAGE_FILES } from "./pdf-image-files";
@@ -21,6 +22,7 @@ export const PART_TITLES = {
   pieces: "Peças que combinam com você",
   combinations: "Combinações para o seu dia a dia",
   guidance: "Uma orientação especial",
+  inspiration: "Para se inspirar também",
   closing: "Com carinho,",
 } as const;
 
@@ -96,10 +98,12 @@ const styles = StyleSheet.create({
   thumbImage: { width: 130, height: 200, objectFit: "cover", borderRadius: 4 },
   thumbCaption: { fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: PDF_COLORS.accent, fontWeight: 600, marginTop: 6 },
   thumbName: { fontFamily: "Bebas Neue", fontSize: 22, color: PDF_COLORS.primary, lineHeight: 1.1 },
-  galleryRow: { flexDirection: "row", alignItems: "flex-start", marginTop: 18 },
-  galleryLook: { width: 150, height: 225, objectFit: "cover", borderRadius: 4 },
-  galleryAccessory: { width: 150, height: 190, objectFit: "cover", borderRadius: 4 },
-  galleryGap: { marginLeft: 14 },
+  galleryRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center", marginTop: 18 },
+  galleryPhoto: { borderRadius: 4 },
+  inspirationLine: { flexDirection: "row", justifyContent: "center", marginTop: 18 },
+  inspirationGroup: { width: 234, alignItems: "center" },
+  inspirationGroupGap: { marginLeft: 15 },
+  inspirationName: { textAlign: "center", marginBottom: 6 },
   styleImage: { width: 190, height: 330, objectFit: "cover", borderRadius: 4, marginRight: 22 },
   styleText: { flex: 1 },
   strong: { fontWeight: 600, color: PDF_COLORS.primary },
@@ -154,20 +158,43 @@ function StyleBody({ style, text, dir }: { style: Style; text: string; dir: stri
   );
 }
 
-/** A row of gallery photos (150 pt wide, 14 pt apart). It is kept together on its page; an empty list draws nothing. */
-function GalleryRow({ photos, kind }: { photos: LoadedPhoto[]; kind: "look" | "accessory" }) {
-  if (!photos.length) return null;
+/**
+ * A row of gallery photos, every photo whole: the width is shared by the row and each height follows the
+ * photo's own ratio (pdf-gallery-layout.ts). It is kept together on its page; an empty list draws nothing.
+ */
+function GalleryRow({ photos, spec, marginTop }: { photos: LoadedPhoto[]; spec: GalleryRowSpec; marginTop?: number }) {
+  const layout = layoutRow(
+    spec,
+    photos.map((photo) => ({ file: photo.image.file, width: photo.image.width, height: photo.image.height })),
+  );
+  if (!layout.items.length) return null;
+  const byFile = new Map(photos.map((photo) => [photo.image.file, photo] as const));
   return (
-    <View style={styles.galleryRow} wrap={false}>
-      {photos.map((photo, index) => (
+    <View style={marginTop === undefined ? styles.galleryRow : [styles.galleryRow, { marginTop }]} wrap={false}>
+      {layout.items.map((item, index) => (
         <Image
-          key={photo.image.file}
-          src={{ data: photo.data, format: "jpg" }}
-          style={index === 0 ? (kind === "look" ? styles.galleryLook : styles.galleryAccessory) : [kind === "look" ? styles.galleryLook : styles.galleryAccessory, styles.galleryGap]}
+          key={item.file}
+          src={{ data: byFile.get(item.file)!.data, format: "jpg" }}
+          style={[
+            styles.galleryPhoto,
+            { width: item.width, height: item.height, objectFit: "contain" },
+            index === 0 ? {} : { marginLeft: spec.gap },
+          ]}
         />
       ))}
     </View>
   );
+}
+
+/** The photos of the inspiration page grouped by style, in the order the styles first appear. */
+function inspirationGroups(photos: LoadedPhoto[]): { style: Style; photos: LoadedPhoto[] }[] {
+  const groups: { style: Style; photos: LoadedPhoto[] }[] = [];
+  for (const photo of photos) {
+    const group = groups.find((entry) => entry.style === photo.image.style);
+    if (group) group.photos.push(photo);
+    else groups.push({ style: photo.image.style, photos: [photo] });
+  }
+  return groups;
 }
 
 /** One of the two small portraits of the "styles in numbers" page. */
@@ -209,27 +236,14 @@ export function DiagnosisDocument({
     BlockWithParagraphs,
   ];
   const coverImage = pdfStyleImage(content.predominant.style, imagesDir);
-  // Interim (RF-01 of the larger gallery): the PDF still draws its three old rows with their old number of
-  // photos (3 looks, 3 accessories, 2 secondary looks), cut BEFORE the files are read so an unreadable photo is
-  // not replaced by the next one. The PDF feature lays out the larger gallery and removes this cut.
   const photos = gallery
-    ? loadGalleryPhotos(
-        {
-          predominantLooks: gallery.predominantLooks.slice(0, 3),
-          predominantPiecesLooks: [],
-          predominantAccessories: gallery.predominantAccessories.slice(0, 3),
-          secondaryLooks: gallery.secondaryLooks.slice(0, 2),
-          secondaryAccessories: [],
-          inspirationLooks: [],
-        },
-        galleryDir,
-        (image) => {
-          // Style and file only: nothing that identifies the customer, the order or the attempt.
-          const { style, file } = image;
-          console.warn("pdf gallery: photo skipped", style, file);
-        },
-      )
+    ? loadGalleryPhotos(gallery, galleryDir, (image) => {
+        // Style and file only: nothing that identifies the customer, the order or the attempt.
+        const { style, file } = image;
+        console.warn("pdf gallery: photo skipped", style, file);
+      })
     : null;
+  const groups = photos ? inspirationGroups(photos.inspirationLooks) : [];
   const ordered = [...STYLES].sort((a, b) => content.percentages[b] - content.percentages[a]);
 
   return (
@@ -260,6 +274,7 @@ export function DiagnosisDocument({
         <Text style={styles.percent}>{content.predominant.percent}% das suas escolhas</Text>
         <View style={styles.rule} />
         <StyleBody style={content.predominant.style} text={result.paragraphs[0]} dir={imagesDir} />
+        {photos ? <GalleryRow photos={photos.predominantLooks} spec={GALLERY_ROWS.predominantLooks} /> : null}
       </Page>
 
       {/* 3. Secondary style */}
@@ -309,7 +324,7 @@ export function DiagnosisDocument({
         <View style={styles.rule} />
         <Text style={styles.paragraph}>{pieces.intro}</Text>
         <List items={pieces.items} />
-        {photos ? <GalleryRow photos={photos.predominantLooks} kind="look" /> : null}
+        {photos ? <GalleryRow photos={photos.predominantPiecesLooks} spec={GALLERY_ROWS.piecesLooks} /> : null}
       </Page>
 
       {/* 6. Outfit combinations (and the accessories) */}
@@ -320,7 +335,7 @@ export function DiagnosisDocument({
         <Text style={styles.subheading}>Acessórios e complementos</Text>
         <Text style={styles.paragraph}>{accessories.intro}</Text>
         <List items={accessories.items} />
-        {photos ? <GalleryRow photos={photos.predominantAccessories} kind="accessory" /> : null}
+        {photos ? <GalleryRow photos={photos.predominantAccessories} spec={GALLERY_ROWS.predominantAccessories} /> : null}
       </Page>
 
       {/* 7. Practical guidance */}
@@ -328,15 +343,34 @@ export function DiagnosisDocument({
         <Text style={styles.heading}>{PART_TITLES.guidance}</Text>
         <View style={styles.rule} />
         <Text style={styles.paragraph}>{guidance.paragraphs[0]}</Text>
-        {photos && photos.secondaryLooks.length ? (
+        {photos && (photos.secondaryLooks.length || photos.secondaryAccessories.length) ? (
           <View wrap={false}>
             <Text style={styles.subheading}>Para se inspirar também: {content.secondary.label}</Text>
-            <GalleryRow photos={photos.secondaryLooks} kind="look" />
+            <GalleryRow photos={photos.secondaryLooks} spec={GALLERY_ROWS.secondaryLooks} />
+            <GalleryRow photos={photos.secondaryAccessories} spec={GALLERY_ROWS.secondaryAccessories} />
           </View>
         ) : null}
       </Page>
 
-      {/* 8. Closing page with the visual signature */}
+      {/* 8. Inspiration: looks of the other styles the customer chose (only when a photo can be drawn) */}
+      {groups.length ? (
+        <Page size="A4" style={styles.page}>
+          <Text style={styles.heading}>{PART_TITLES.inspiration}</Text>
+          <View style={styles.rule} />
+          {Array.from({ length: Math.ceil(groups.length / 2) }, (_, line) => groups.slice(line * 2, line * 2 + 2)).map((pair) => (
+            <View key={pair[0].style} style={styles.inspirationLine} wrap={false}>
+              {pair.map((group, index) => (
+                <View key={group.style} style={index === 0 ? styles.inspirationGroup : [styles.inspirationGroup, styles.inspirationGroupGap]}>
+                  <Text style={[styles.thumbName, styles.inspirationName]}>{STYLE_LABELS[group.style]}</Text>
+                  <GalleryRow photos={group.photos} spec={GALLERY_ROWS.inspirationGroup} marginTop={0} />
+                </View>
+              ))}
+            </View>
+          ))}
+        </Page>
+      ) : null}
+
+      {/* 9. Closing page with the visual signature */}
       <Page size="A4" style={styles.closing}>
         <View style={styles.cta}>
           <Text style={styles.ctaTitle}>{CONSULTANCY_CTA.title}</Text>

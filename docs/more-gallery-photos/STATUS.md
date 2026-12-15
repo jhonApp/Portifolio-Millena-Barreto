@@ -8,7 +8,7 @@ The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They ar
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-15 @ f54d025 |
 | RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 3/3 | 12/12 | n/a | success | 2026-12-15 @ bffc829 |
-| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 1/3 | 0/7 | n/a | in progress | none |
+| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 2/3 | 0/7 | n/a | in progress | none |
 
 ## Criteria
 
