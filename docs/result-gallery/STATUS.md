@@ -7,7 +7,7 @@ The IDs RF-01 and RF-02 here are the ones of the result gallery PRD. They are no
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Gallery Photo Delivery to the Result Screen | 1 | none | yes | 2/2 | 8/8 | n/a | success | 2026-12-15 @ ebe00cd |
-| RF-02 | Gallery Photos in the Result Screen | 2 | RF-01 | yes | 2/2 | 10/10 | n/a | implemented | 2026-12-15 @ PHASE2 |
+| RF-02 | Gallery Photos in the Result Screen | 2 | RF-01 | yes | 2/2 | 10/10 | n/a | implemented | 2026-12-15 @ 59b74a9 |
 
 ## Criteria
 
@@ -24,7 +24,7 @@ Last run: 2026-12-15, commit ebe00cd (verify-feature, cycle 1)
 - Full suites at ebe00cd: 575 unit and 546 integration tests pass.
 
 ### RF-02. Gallery Photos in the Result Screen
-Last run: 2026-12-15, commit PHASE2 (implement-feature)
+Last run: 2026-12-15, commit 59b74a9 (implement-feature)
 - ✓ 1. Row of 3 predominant looks after the last paragraph, with alt (result-view-gallery.test.ts::shows a row of 3 looks in the predominant style section, each with its alternative text)
 - ✓ 2. 2 secondary looks after the second style text, thumbnail gone, kept when none (result-view-gallery.test.ts, two tests)
 - ✓ 3. 3 accessories in place of the empty slot (result-view-gallery.test.ts::shows a row of 3 accessories in the accessories section in place of the empty slot)
