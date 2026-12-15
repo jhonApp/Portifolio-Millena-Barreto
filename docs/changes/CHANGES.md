@@ -5,4 +5,4 @@ Bugs and refactors. Updated by `fix-bug`, `refactor` and `verify-feature`. A cha
 
 | ID | Kind | Title | Branch | Status | Gates | Verified at |
 |---|---|---|---|---|---|---|
-| BUG-001 | bug | Chapter badge opens above the visible area | fix/badge-scroll-to-top | implemented | none | |
+| BUG-001 | bug | Chapter badge opens above the visible area | fix/badge-scroll-to-top | success | none | 2026-12-15 8410064 |
