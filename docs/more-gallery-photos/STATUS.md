@@ -8,7 +8,7 @@ The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They ar
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-15 @ f54d025 |
 | RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 3/3 | 12/12 | n/a | success | 2026-12-15 @ bffc829 |
-| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 3/3 | 0/7 | n/a | in progress | none |
+| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 3/3 | 7/7 | n/a | implemented | none |
 
 ## Criteria
 
@@ -43,4 +43,4 @@ Last run: 2026-12-15, commit bffc829 (verify-feature, cycle 1)
 - Full suites (fresh): 612 unit and 548 integration tests pass; typecheck clean; lint at the 6 known warnings.
 
 ### RF-03. Larger Gallery in the PDF
-Not run yet. 5 criteria and 2 cross-feature criteria in `RF-03-larger-gallery-in-the-pdf/spec.md` Section 7. Open: the size limit of the PDF bucket (see its spec).
+Implemented 2026-12-15 @ 6c922a2. 5 criteria and 2 hand-off tests pass (unit 625 passed, integration 549 passed, typecheck clean, lint 6 known warnings). Not run: questionnaire version 1 pass of the integration suite, visual look at the PDF pages (no PDF rasterizer on this machine). The bucket migration `20260101000023_diagnostics_bucket_5mb.sql` is applied to the local Supabase only; applying it to the hosted project is the prod-data step and must happen before this code is deployed.
