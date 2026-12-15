@@ -83,18 +83,23 @@ describe("the gallery pages of the diagnosis PDF", () => {
   }, 240_000);
 
   it("a style without images gives the PDF of before: no rows, no title, no empty frame", async () => {
+    // Every style has gallery photos now, so "no images" is built by hand: no attempt, the gallery switched
+    // off, and an empty selection must all give the PDF of before.
     const content = compose("elegante", "dramatico");
     const without = await renderDiagnosisPdf(content, { customerName: NAME, gallery: false });
-    const withAttempt = await renderDiagnosisPdf(content, { customerName: NAME, attemptId: ATTEMPT_ID });
     const empty = await renderWith(content, EMPTY, REAL_GALLERY);
-    for (const pdf of [without, withAttempt, empty]) {
+    for (const pdf of [without, empty]) {
       const painted = await paintedImages(pdf);
       expect(painted).toHaveLength(8);
       expect(countsOf(painted)).toEqual([1, 1, 1, 2, 0, 0, 0, 0]);
     }
-    expect(await pageTexts(withAttempt)).toEqual(await pageTexts(without));
     expect(await pageTexts(empty)).toEqual(await pageTexts(without));
-    expect((await pageTexts(withAttempt)).join(" ")).not.toContain("inspirar");
+    expect((await pageTexts(without)).join(" ")).not.toContain("inspirar");
+  }, 60_000);
+
+  it("a style that has photos for every place fills pages 5, 6 and 7", async () => {
+    const pdf = await renderDiagnosisPdf(compose("elegante", "dramatico"), { customerName: NAME, attemptId: ATTEMPT_ID });
+    expect(countsOf(await paintedImages(pdf))).toEqual([1, 1, 1, 2, 3, 3, 2, 0]);
   }, 60_000);
 
   it("predominant criativo has looks on page 5, no accessory row on page 6, and the secondary looks on page 7", async () => {

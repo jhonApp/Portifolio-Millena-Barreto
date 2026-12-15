@@ -102,8 +102,8 @@ describe("the images of the diagnosis PDF", () => {
       customerName: "Maria Souza Lima",
       attemptId: ATTEMPT_ID,
     });
-    // Romantico has looks and sunglasses; Dramatico has no gallery images.
-    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 3, 3, 0, 0]);
+    // 3 looks and 3 accessories of the predominant style, 2 looks of the secondary.
+    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 3, 3, 2, 0]);
   }, 60_000);
 
   it("a style whose file is missing does not fail the PDF: that place is left without an image", async () => {
