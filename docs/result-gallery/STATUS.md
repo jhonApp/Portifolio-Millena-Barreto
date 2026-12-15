@@ -6,7 +6,7 @@ The IDs RF-01 and RF-02 here are the ones of the result gallery PRD. They are no
 
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
-| RF-01 | Gallery Photo Delivery to the Result Screen | 1 | none | yes | 1/2 | 0/8 | n/a | in progress | none |
+| RF-01 | Gallery Photo Delivery to the Result Screen | 1 | none | yes | 2/2 | 0/8 | n/a | in progress | none |
 | RF-02 | Gallery Photos in the Result Screen | 2 | RF-01 | yes | 0/2 | 0/10 | n/a | spec ready | none |
 
 ## Criteria

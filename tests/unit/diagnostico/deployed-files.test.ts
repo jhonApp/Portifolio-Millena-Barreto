@@ -19,6 +19,10 @@ const PDF_ROUTES = [
   "/diagnostico-estilo/checkout",
 ];
 const DUEL_ROUTE = "/api/diagnostico/duel-look/[alternativeId]";
+const RESULT_GALLERY_ROUTES = [
+  "/api/diagnostico/result/gallery/[token]/[place]/[position]",
+  "/diagnostico-estilo/resultado/[token]",
+];
 
 function expand(patterns: string[]): string[] {
   const files = new Set<string>();
@@ -65,6 +69,15 @@ describe("files carried by the deployed functions", () => {
     const have = includes[DUEL_ROUTE] ?? [];
     expect(have.some((p) => p.includes("pdf-gallery"))).toBe(false);
     expect(expand(have)).toEqual(COVERS.map((file) => `assets/pdf-images/${file}`).sort());
+  });
+
+  it("the photo route and the result page carry the gallery folder and no cover image", () => {
+    for (const route of RESULT_GALLERY_ROUTES) {
+      const have = includes[route] ?? [];
+      expect(have, route).toContain("./assets/pdf-gallery/**/*");
+      expect(have.some((p) => p.includes("pdf-images")), route).toBe(false);
+      expect(have.some((p) => p.includes("pdf-fonts") || p.includes("pdfkit")), route).toBe(false);
+    }
   });
 
   it("every route that reaches a reader of an assets folder has the includes it needs", () => {
