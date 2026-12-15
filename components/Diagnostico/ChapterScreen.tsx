@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import LoadingLine from "@/components/Diagnostico/LoadingLine";
 import type { Chapter } from "@/lib/diagnostico/chapters";
 import { CHAPTER_ADVANCE_LABEL, CHAPTER_ADVANCE_MS, scheduleAdvance } from "@/lib/diagnostico/loading";
+import { scrollToTop } from "@/lib/diagnostico/scroll-to-top";
 
 // A badge animates in over 600 ms at most; with reduced motion it appears at once.
 const BADGE_ANIMATION_S = 0.6;
@@ -30,8 +31,14 @@ export default function ChapterScreen({
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
+  // The badge replaces a question that may be long, so the page can be scrolled down: bring it to the top so the
+  // badge is on screen. The focus does not scroll on its own; the movement below does it, and its cleanup stops it
+  // if the screen leaves first.
   useEffect(() => {
-    titleRef.current?.focus();
+    titleRef.current?.focus({ preventScroll: true });
+    return scrollToTop(window, reduceMotion);
+    // The screen opens once: a later change of the motion preference must not restart the movement.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // The cleanup cancels the wait when the screen leaves, so nothing runs on an unmounted screen.
