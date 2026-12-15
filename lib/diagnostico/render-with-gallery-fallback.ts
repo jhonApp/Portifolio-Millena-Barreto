@@ -1,7 +1,7 @@
 import { DIAGNOSIS_PDF_MAX_BYTES } from "./constants";
 
 /**
- * Renders the PDF with the gallery; when the bytes exceed the 2 MB bucket limit it renders again
+ * Renders the PDF with the gallery; when the bytes exceed the size limit it renders again
  * without the gallery, reports the first size once, and returns the second render.
  */
 export async function renderWithGalleryFallback(

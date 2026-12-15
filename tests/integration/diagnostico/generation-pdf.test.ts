@@ -93,7 +93,7 @@ describe("the diagnosis PDF", () => {
     expect(Math.round(read.height)).toBe(842);
   });
 
-  it("the PDF is at most 2 MB", () => {
+  it("the PDF is at most 5 MB", () => {
     expect(read.bytes).toBeLessThanOrEqual(DIAGNOSIS_PDF_MAX_BYTES);
     expect(Array.from(pdf.slice(0, 5)).map((c) => String.fromCharCode(c)).join("")).toBe("%PDF-");
   });

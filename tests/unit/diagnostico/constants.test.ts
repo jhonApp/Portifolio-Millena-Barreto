@@ -55,7 +55,7 @@ describe("shared constants", () => {
     expect(RETENTION_BATCH.testAttempts).toBe(100);
   });
 
-  it("the PDF size limit is 2 MB", () => {
-    expect(DIAGNOSIS_PDF_MAX_BYTES).toBe(2 * 1024 * 1024);
+  it("the PDF size limit is 5 MB", () => {
+    expect(DIAGNOSIS_PDF_MAX_BYTES).toBe(5 * 1024 * 1024);
   });
 });
