@@ -7,7 +7,7 @@ The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They ar
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-15 @ f54d025 |
-| RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 3/3 | 0/12 | n/a | in progress | none |
+| RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 3/3 | 12/12 | n/a | implemented | none |
 | RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 0/3 | 0/7 | n/a | spec ready | none |
 
 ## Criteria
@@ -28,7 +28,7 @@ Last run: 2026-12-15, commit f54d025 (verify-feature, cycle 1)
 - Cross-feature criteria are proven by RF-02 and RF-03.
 
 ### RF-02. Larger Gallery on the Result Screen
-Not run yet. 10 criteria and 2 cross-feature criteria in `RF-02-larger-gallery-on-the-result-screen/spec.md` Section 7.
+Implemented 2026-12-15 @ 64852e7. All 12 criteria pass in their mapped unit and integration tests (unit 612 passed, integration 548 passed, typecheck clean, lint 6 known warnings). The two hand-off tests pass. Browser verification script (360 and 1280 px) not run by the implementer: left to verify-feature.
 
 ### RF-03. Larger Gallery in the PDF
 Not run yet. 5 criteria and 2 cross-feature criteria in `RF-03-larger-gallery-in-the-pdf/spec.md` Section 7. Open: the size limit of the PDF bucket (see its spec).
