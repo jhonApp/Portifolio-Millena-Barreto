@@ -4,6 +4,7 @@ import PreparingRefresh from "@/components/Diagnostico/PreparingRefresh";
 import ResultView from "@/components/Diagnostico/ResultView";
 import type { Style } from "@/lib/diagnostico/constants";
 import { EXPIRED_LINK_NOTICE, RESULT_PATH } from "@/lib/diagnostico/paths";
+import { loadResultGallery } from "@/lib/diagnostico/result-gallery";
 import { loadResultByToken } from "@/lib/diagnostico/result-page";
 import { resultImagesFor } from "@/lib/diagnostico/style-images";
 import { getSupabaseAdmin } from "@/lib/diagnostico/supabase-server";
@@ -50,9 +51,17 @@ export default async function ResultPage({ params }: { params: { token: string }
     );
   }
 
+  // Never throws: a failure here shows the screen without photos.
+  const gallery = await loadResultGallery(getSupabaseAdmin(), {
+    token: params.token,
+    orderId: state.orderId,
+    content: state.content,
+  });
+
   return (
     <ResultView
       token={params.token}
+      gallery={gallery}
       content={state.content}
       hasPdf={state.hasPdf}
       images={resultImagesFor(state.content.predominant.style as Style, state.content.secondary.style as Style)}
