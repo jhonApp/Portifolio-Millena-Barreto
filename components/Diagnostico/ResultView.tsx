@@ -7,6 +7,8 @@ import { CONSULTANCY_CTA } from "@/lib/diagnostico/consultancy-cta";
 import { STYLE_LABELS, type Style } from "@/lib/diagnostico/constants";
 import type { DiagnosisContent } from "@/lib/diagnostico/schemas/diagnosis-content";
 import type { ResultImages } from "@/lib/diagnostico/style-images";
+import ResultGalleryRow from "@/components/Diagnostico/ResultGalleryRow";
+import { EMPTY_RESULT_GALLERY, type ResultGallery } from "@/lib/diagnostico/result-gallery-types";
 
 type Props = {
   token: string;
@@ -14,11 +16,13 @@ type Props = {
   hasPdf: boolean;
   /** The editorial images; each is null while none has been supplied. */
   images: ResultImages;
+  /** The gallery photos of the result. Missing or empty: the screen is as it was without a gallery. */
+  gallery?: ResultGallery;
 };
 
 const PDF_ERROR = "Não conseguimos gerar o PDF agora. Tente novamente.";
 
-export default function ResultView({ token, content, hasPdf, images }: Props) {
+export default function ResultView({ token, content, hasPdf, images, gallery = EMPTY_RESULT_GALLERY }: Props) {
   const reduceMotion = useReducedMotion();
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
@@ -31,6 +35,8 @@ export default function ResultView({ token, content, hasPdf, images }: Props) {
   ];
   const predominantName = STYLE_LABELS[content.predominant.style as Style];
   const secondaryName = STYLE_LABELS[content.secondary.style as Style];
+  const hasSecondaryLooks = gallery["secondary-looks"].length > 0;
+  const hasAccessoryPhotos = gallery["predominant-accessories"].length > 0;
 
   async function download() {
     setDownloading(true);
@@ -99,7 +105,7 @@ export default function ResultView({ token, content, hasPdf, images }: Props) {
         <h2 className="font-primary text-[28px] text-primary">{result.title}</h2>
         <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[0]}</p>
         <div className="mt-3 flex items-start gap-4">
-          {images.secondary ? (
+          {images.secondary && !hasSecondaryLooks ? (
             <Image
               src={images.secondary.src}
               width={images.secondary.width}
@@ -112,7 +118,9 @@ export default function ResultView({ token, content, hasPdf, images }: Props) {
           ) : null}
           <p className="min-w-0 text-base leading-relaxed text-secondary">{result.paragraphs[1]}</p>
         </div>
+        <ResultGalleryRow place="secondary-looks" photos={gallery["secondary-looks"]} styleName={secondaryName} />
         <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[2]}</p>
+        <ResultGalleryRow place="predominant-looks" photos={gallery["predominant-looks"]} styleName={predominantName} />
       </section>
 
       <section className="mt-10">
@@ -154,7 +162,12 @@ export default function ResultView({ token, content, hasPdf, images }: Props) {
             </li>
           ))}
         </ul>
-        {images.accessories ? (
+        <ResultGalleryRow
+          place="predominant-accessories"
+          photos={gallery["predominant-accessories"]}
+          styleName={predominantName}
+        />
+        {images.accessories && !hasAccessoryPhotos ? (
           <Image
             src={images.accessories.src}
             width={images.accessories.width}
