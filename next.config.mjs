@@ -31,7 +31,8 @@ const coverFiles = [
 
 // Every route that can render the PDF carries the fonts, the gallery light copies (RF-01) and the
 // covers. The two last routes reach the render through the test order (checkout/test/handler.ts).
-const pdfFiles = [...pdfFonts, "./assets/pdf-gallery/**/*", ...coverFiles];
+const galleryFiles = ["./assets/pdf-gallery/**/*"];
+const pdfFiles = [...pdfFonts, ...galleryFiles, ...coverFiles];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -51,6 +52,10 @@ const nextConfig = {
       "/diagnostico-estilo/checkout": pdfFiles,
       // The look duels serve the cover images only, never the gallery.
       "/api/diagnostico/duel-look/[alternativeId]": coverFiles,
+      // The result screen shows the gallery photos: the page checks they can be read and the photo route
+      // serves them. They need the gallery light copies and no cover image (RF-01 of the result gallery).
+      "/api/diagnostico/result/gallery/[token]/[place]/[position]": galleryFiles,
+      "/diagnostico-estilo/resultado/[token]": galleryFiles,
     },
   },
   async headers() {
