@@ -50,8 +50,14 @@ describe("RF-01 gallery photos reach the result screen (RF-02)", () => {
     const { orderId, token, content } = await readyResult();
     const gallery = await loadResultGallery(db, { token, orderId, content });
     const listed = RESULT_GALLERY_PLACES.flatMap((place) => gallery[place]);
-    // The default answers give styles with photos, so the test cannot pass on an empty gallery.
-    expect(listed).toHaveLength(8);
+    // The default answers give styles with photos, so the test cannot pass on an empty gallery. The screen
+    // still has rows for the first three places only; the larger gallery has its own feature.
+    expect(listed.length).toBeGreaterThanOrEqual(8);
+    const ROWS: Partial<Record<ResultGalleryPlace, number>> = {
+      "predominant-looks": 3,
+      "secondary-looks": 2,
+      "predominant-accessories": 3,
+    };
 
     const images = resultImagesFor(content.predominant.style as Style, content.secondary.style as Style);
     const html = renderToStaticMarkup(createElement(ResultView, { token, content, hasPdf: true, images, gallery }));
@@ -71,7 +77,7 @@ describe("RF-01 gallery photos reach the result screen (RF-02)", () => {
     const lastParagraph = at(result.paragraphs![2]);
 
     const sources = imgTags(html).map((tag) => attr(tag, "src"));
-    for (const photo of listed) {
+    for (const photo of listed.filter((item) => item.position <= (ROWS[item.place] ?? 0))) {
       const index = sources.indexOf(photo.src);
       expect(index, photo.src).toBeGreaterThan(-1);
       const position = html.indexOf(photo.src);
@@ -79,6 +85,9 @@ describe("RF-01 gallery photos reach the result screen (RF-02)", () => {
         "predominant-looks": [lastParagraph, piecesStart],
         "secondary-looks": [secondParagraph, lastParagraph],
         "predominant-accessories": [accessoriesStart, guidanceStart],
+        "predominant-pieces-looks": [0, 0],
+        "secondary-accessories": [0, 0],
+        "inspiration-looks": [0, 0],
       };
       const [from, to] = bounds[photo.place];
       expect(position, photo.src).toBeGreaterThan(from);
@@ -104,6 +113,7 @@ describe("RF-01 gallery photos reach the result screen (RF-02)", () => {
       attemptId: attemptId as string,
       predominant: content.predominant.style as Style,
       secondary: content.secondary.style as Style,
+      percentages: content.percentages,
     });
     // What the screen shows, by place and position.
     const forScreen = await loadResultPhotos(db, orderId, content);
@@ -113,8 +123,14 @@ describe("RF-01 gallery photos reach the result screen (RF-02)", () => {
     expect(files(forScreen.predominantLooks)).toEqual(forPdf.predominantLooks.map((image) => image.file));
     expect(files(forScreen.secondaryLooks)).toEqual(forPdf.secondaryLooks.map((image) => image.file));
     expect(files(forScreen.predominantAccessories)).toEqual(forPdf.predominantAccessories.map((image) => image.file));
+    expect(files(forScreen.predominantPiecesLooks)).toEqual(forPdf.predominantPiecesLooks.map((image) => image.file));
+    expect(files(forScreen.secondaryAccessories)).toEqual(forPdf.secondaryAccessories.map((image) => image.file));
+    expect(files(forScreen.inspirationLooks)).toEqual(forPdf.inspirationLooks.map((image) => image.file));
     expect(gallery["predominant-looks"]).toHaveLength(forPdf.predominantLooks.length);
     expect(gallery["secondary-looks"]).toHaveLength(forPdf.secondaryLooks.length);
     expect(gallery["predominant-accessories"]).toHaveLength(forPdf.predominantAccessories.length);
+    expect(gallery["predominant-pieces-looks"]).toHaveLength(forPdf.predominantPiecesLooks.length);
+    expect(gallery["secondary-accessories"]).toHaveLength(forPdf.secondaryAccessories.length);
+    expect(gallery["inspiration-looks"]).toHaveLength(forPdf.inspirationLooks.length);
   });
 });

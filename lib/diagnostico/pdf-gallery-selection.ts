@@ -1,15 +1,29 @@
-import type { Style } from "./constants";
+import { STYLES, type Style } from "./constants";
 import { PDF_GALLERY, type GalleryImage } from "./pdf-gallery-manifest";
 import { shuffleWithSeed } from "./seeded-shuffle";
 
 // Pure, deterministic pick of the gallery photos of one diagnosis. Reads no file and never throws.
 
-export const GALLERY_COUNTS = { predominantLooks: 3, predominantAccessories: 3, secondaryLooks: 2 } as const;
+export const GALLERY_COUNTS = {
+  predominantLooks: 6,
+  predominantPiecesLooks: 3,
+  predominantAccessories: 6,
+  secondaryLooks: 4,
+  secondaryAccessories: 3,
+  inspirationLooksPerStyle: 2,
+  inspirationLooksMax: 8,
+} as const;
 
 export type GallerySelection = {
+  /** Up to 6 looks of the predominant style. */
   predominantLooks: GalleryImage[];
+  /** Up to 3 more looks of the predominant style: the next 3 of the same shuffled list, so no look repeats. */
+  predominantPiecesLooks: GalleryImage[];
   predominantAccessories: GalleryImage[];
   secondaryLooks: GalleryImage[];
+  secondaryAccessories: GalleryImage[];
+  /** Up to 8 looks, 2 per other style with a score above 0%, grouped by style in descending score order. */
+  inspirationLooks: GalleryImage[];
 };
 
 // Code-unit comparison: does not depend on the runtime locale.
@@ -28,18 +42,13 @@ function usable(manifest: readonly GalleryImage[] | undefined): GalleryImage[] {
   );
 }
 
-function pickLooks(
-  entries: GalleryImage[],
-  attemptId: string,
-  style: Style,
-  count: number,
-  exclude: GalleryImage[],
-): GalleryImage[] {
+/** Every look of a style, in the deterministic order of this attempt. Callers cut the list. */
+function shuffledLooks(entries: GalleryImage[], attemptId: string, style: Style, exclude: GalleryImage[]): GalleryImage[] {
   const excluded = exclude.map((entry) => entry.file);
   const looks = entries.filter(
     (entry) => entry.style === style && entry.kind === "look" && excluded.indexOf(entry.file) === -1,
   );
-  return shuffleWithSeed(sortedByFile(looks), `${attemptId}:gallery:look:${style}`).slice(0, count);
+  return shuffleWithSeed(sortedByFile(looks), `${attemptId}:gallery:look:${style}`);
 }
 
 function pickAccessories(entries: GalleryImage[], attemptId: string, style: Style, count: number): GalleryImage[] {
@@ -71,16 +80,56 @@ function pickAccessories(entries: GalleryImage[], attemptId: string, style: Styl
   return chosen;
 }
 
+/**
+ * The styles that feed the inspiration looks: a score above 0%, neither the predominant nor the secondary
+ * style, highest score first; a tie keeps the order of STYLES.
+ */
+function inspirationStyles(
+  percentages: Partial<Record<Style, number>> | undefined,
+  predominant: Style,
+  secondary: Style,
+): Style[] {
+  if (!percentages) return [];
+  return STYLES.filter((style) => style !== predominant && style !== secondary && (percentages[style] ?? 0) > 0)
+    .map((style, order) => ({ style, order, score: percentages[style] ?? 0 }))
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map((entry) => entry.style);
+}
+
 export function selectGallery(input: {
   attemptId: string;
   predominant: Style;
   secondary: Style;
+  /** The score of every style. Without it the inspiration looks are empty. */
+  percentages?: Partial<Record<Style, number>>;
   manifest?: readonly GalleryImage[];
 }): GallerySelection {
   const entries = usable(input.manifest === undefined ? PDF_GALLERY : input.manifest);
   const { attemptId, predominant, secondary } = input;
-  const predominantLooks = pickLooks(entries, attemptId, predominant, GALLERY_COUNTS.predominantLooks, []);
-  const secondaryLooks = pickLooks(entries, attemptId, secondary, GALLERY_COUNTS.secondaryLooks, predominantLooks);
-  const predominantAccessories = pickAccessories(entries, attemptId, predominant, GALLERY_COUNTS.predominantAccessories);
-  return { predominantLooks, predominantAccessories, secondaryLooks };
+
+  // One shuffled list per style: the first 6 go to the result section, the next 3 to the pieces section.
+  const predominantList = shuffledLooks(entries, attemptId, predominant, []);
+  const predominantLooks = predominantList.slice(0, GALLERY_COUNTS.predominantLooks);
+  const predominantPiecesLooks = predominantList.slice(
+    GALLERY_COUNTS.predominantLooks,
+    GALLERY_COUNTS.predominantLooks + GALLERY_COUNTS.predominantPiecesLooks,
+  );
+  const secondaryLooks = shuffledLooks(entries, attemptId, secondary, [...predominantLooks, ...predominantPiecesLooks]).slice(
+    0,
+    GALLERY_COUNTS.secondaryLooks,
+  );
+
+  const inspirationLooks: GalleryImage[] = [];
+  for (const style of inspirationStyles(input.percentages, predominant, secondary)) {
+    inspirationLooks.push(...shuffledLooks(entries, attemptId, style, []).slice(0, GALLERY_COUNTS.inspirationLooksPerStyle));
+  }
+
+  return {
+    predominantLooks,
+    predominantPiecesLooks,
+    predominantAccessories: pickAccessories(entries, attemptId, predominant, GALLERY_COUNTS.predominantAccessories),
+    secondaryLooks,
+    secondaryAccessories: pickAccessories(entries, attemptId, secondary, GALLERY_COUNTS.secondaryAccessories),
+    inspirationLooks: inspirationLooks.slice(0, GALLERY_COUNTS.inspirationLooksMax),
+  };
 }

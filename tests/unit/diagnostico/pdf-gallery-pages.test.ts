@@ -28,7 +28,14 @@ const scratch = mkdtempSync(path.join(tmpdir(), "pdf-gallery-pages-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 afterEach(() => vi.restoreAllMocks());
 
-const EMPTY: GallerySelection = { predominantLooks: [], predominantAccessories: [], secondaryLooks: [] };
+const EMPTY: GallerySelection = {
+  predominantLooks: [],
+  predominantPiecesLooks: [],
+  predominantAccessories: [],
+  secondaryLooks: [],
+  secondaryAccessories: [],
+  inspirationLooks: [],
+};
 
 /** Renders the document with a hand-built selection. */
 async function renderWith(content: DiagnosisContent, gallery: GallerySelection, galleryDir: string): Promise<Uint8Array> {
@@ -67,6 +74,9 @@ describe("the gallery pages of the diagnosis PDF", () => {
           predominantLooks: heaviest(predominant, "look", 3),
           predominantAccessories: heaviest(predominant, "accessory", 3),
           secondaryLooks: heaviest(secondary, "look", 2),
+          predominantPiecesLooks: [],
+          secondaryAccessories: [],
+          inspirationLooks: [],
         };
         const started = Date.now();
         const pdf = await renderWith(compose(predominant, secondary, true), selection, REAL_GALLERY);
@@ -211,10 +221,10 @@ describe("the gallery pages of the diagnosis PDF", () => {
       galleryDir: dir,
     });
     const painted = await paintedImages(pdf);
-    expect(pagesSizes(painted, 5)).toEqual(sizes(marker, selection.predominantLooks));
-    expect(pagesSizes(painted, 6)).toEqual(sizes(marker, selection.predominantAccessories));
-    expect(pagesSizes(painted, 7)).toEqual(sizes(marker, selection.secondaryLooks));
-    expect(selection.predominantLooks.length + selection.predominantAccessories.length + selection.secondaryLooks.length).toBe(8);
+    // Until the PDF feature of the larger gallery, the PDF draws the first 3 + 3 + 2 photos of the selection.
+    expect(pagesSizes(painted, 5)).toEqual(sizes(marker, selection.predominantLooks.slice(0, 3)));
+    expect(pagesSizes(painted, 6)).toEqual(sizes(marker, selection.predominantAccessories.slice(0, 3)));
+    expect(pagesSizes(painted, 7)).toEqual(sizes(marker, selection.secondaryLooks.slice(0, 2)));
   }, 60_000);
 
   it("no gallery photo is read when the attempt is missing or the gallery is off", async () => {

@@ -1,15 +1,28 @@
 // The contract between the server (which picks the gallery photos of a result) and the result screen.
 // No "server-only" import: the screen is a client component and imports this file.
 
-export const RESULT_GALLERY_PLACES = ["predominant-looks", "secondary-looks", "predominant-accessories"] as const;
+import type { Style } from "./constants";
+
+// The first three places keep their old order, so an old list of places stays a prefix of the new one.
+export const RESULT_GALLERY_PLACES = [
+  "predominant-looks",
+  "secondary-looks",
+  "predominant-accessories",
+  "predominant-pieces-looks",
+  "secondary-accessories",
+  "inspiration-looks",
+] as const;
 
 export type ResultGalleryPlace = (typeof RESULT_GALLERY_PLACES)[number];
 
 /** The most photos a place holds. The same numbers as the PDF gallery (GALLERY_COUNTS). */
 export const RESULT_GALLERY_LIMITS: Record<ResultGalleryPlace, number> = {
-  "predominant-looks": 3,
-  "secondary-looks": 2,
-  "predominant-accessories": 3,
+  "predominant-looks": 6,
+  "secondary-looks": 4,
+  "predominant-accessories": 6,
+  "predominant-pieces-looks": 3,
+  "secondary-accessories": 3,
+  "inspiration-looks": 8,
 };
 
 export type ResultGalleryPhoto = {
@@ -21,6 +34,8 @@ export type ResultGalleryPhoto = {
   /** Intrinsic size of the file, from the manifest. */
   width: number;
   height: number;
+  /** The style of the photo. Set only for the inspiration looks, so the screen can group them by style. */
+  style?: Style;
 };
 
 export type ResultGallery = Record<ResultGalleryPlace, ResultGalleryPhoto[]>;
@@ -29,6 +44,9 @@ export const EMPTY_RESULT_GALLERY: ResultGallery = {
   "predominant-looks": [],
   "secondary-looks": [],
   "predominant-accessories": [],
+  "predominant-pieces-looks": [],
+  "secondary-accessories": [],
+  "inspiration-looks": [],
 };
 
 export function isResultGalleryPlace(value: string): value is ResultGalleryPlace {

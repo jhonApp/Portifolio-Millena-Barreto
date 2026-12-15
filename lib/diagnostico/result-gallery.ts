@@ -24,14 +24,20 @@ type Db = SupabaseClient<Database>;
 
 export const EMPTY_LOADED_GALLERY: LoadedGallery = {
   predominantLooks: [],
+  predominantPiecesLooks: [],
   predominantAccessories: [],
   secondaryLooks: [],
+  secondaryAccessories: [],
+  inspirationLooks: [],
 };
 
 const LOADED_KEY: Record<ResultGalleryPlace, keyof LoadedGallery> = {
   "predominant-looks": "predominantLooks",
   "secondary-looks": "secondaryLooks",
   "predominant-accessories": "predominantAccessories",
+  "predominant-pieces-looks": "predominantPiecesLooks",
+  "secondary-accessories": "secondaryAccessories",
+  "inspiration-looks": "inspirationLooks",
 };
 
 function defaultGalleryDir(): string {
@@ -57,6 +63,7 @@ export async function loadResultPhotos(
       attemptId: data.attempt_id,
       predominant: content.predominant.style,
       secondary: content.secondary.style,
+      percentages: content.percentages,
       ...(options.manifest ? { manifest: options.manifest } : {}),
     });
     return loadGalleryPhotos(selection, options.galleryDir ?? defaultGalleryDir(), (image) => {
@@ -79,6 +86,8 @@ export function buildResultGallery(token: string, loaded: LoadedGallery): Result
       src: resultPhotoPath(token, place, index + 1),
       width: photo.image.width,
       height: photo.image.height,
+      // Only the inspiration looks are grouped by style on the screen.
+      ...(place === "inspiration-looks" ? { style: photo.image.style } : {}),
     }));
     gallery[place] = photos;
   }

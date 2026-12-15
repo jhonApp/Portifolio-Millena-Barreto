@@ -209,12 +209,26 @@ export function DiagnosisDocument({
     BlockWithParagraphs,
   ];
   const coverImage = pdfStyleImage(content.predominant.style, imagesDir);
+  // Interim (RF-01 of the larger gallery): the PDF still draws its three old rows with their old number of
+  // photos (3 looks, 3 accessories, 2 secondary looks), cut BEFORE the files are read so an unreadable photo is
+  // not replaced by the next one. The PDF feature lays out the larger gallery and removes this cut.
   const photos = gallery
-    ? loadGalleryPhotos(gallery, galleryDir, (image) => {
-        // Style and file only: nothing that identifies the customer, the order or the attempt.
-        const { style, file } = image;
-        console.warn("pdf gallery: photo skipped", style, file);
-      })
+    ? loadGalleryPhotos(
+        {
+          predominantLooks: gallery.predominantLooks.slice(0, 3),
+          predominantPiecesLooks: [],
+          predominantAccessories: gallery.predominantAccessories.slice(0, 3),
+          secondaryLooks: gallery.secondaryLooks.slice(0, 2),
+          secondaryAccessories: [],
+          inspirationLooks: [],
+        },
+        galleryDir,
+        (image) => {
+          // Style and file only: nothing that identifies the customer, the order or the attempt.
+          const { style, file } = image;
+          console.warn("pdf gallery: photo skipped", style, file);
+        },
+      )
     : null;
   const ordered = [...STYLES].sort((a, b) => content.percentages[b] - content.percentages[a]);
 

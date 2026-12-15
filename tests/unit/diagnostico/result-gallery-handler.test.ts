@@ -17,8 +17,13 @@ describe("the gallery photo handler", () => {
     for (const [place, position] of [
       ["secondary", "1"],
       ["predominant-looks", "0"],
-      ["predominant-looks", "4"],
-      ["secondary-looks", "3"],
+      ["predominant-looks", "7"],
+      ["secondary-looks", "5"],
+      ["predominant-pieces-looks", "4"],
+      ["secondary-accessories", "4"],
+      ["inspiration-looks", "9"],
+      ["inspiration-looks", "10"],
+      ["predominant-looks", "09"],
       ["predominant-accessories", "x"],
       ["predominant-looks", "01"],
     ]) {

@@ -144,6 +144,9 @@ describe("the images of the diagnosis PDF", () => {
           predominantLooks: heaviest(predominant, "look", 3),
           predominantAccessories: heaviest(predominant, "accessory", 3),
           secondaryLooks: heaviest(secondary, "look", 2),
+          predominantPiecesLooks: [],
+          secondaryAccessories: [],
+          inspirationLooks: [],
         };
         const { DiagnosisDocument } = await import("@/lib/diagnostico/diagnosis-pdf");
         const { renderToBuffer } = await import("@react-pdf/renderer");

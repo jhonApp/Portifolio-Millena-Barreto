@@ -53,18 +53,21 @@ function fakeDb(attemptId: string | null, failure?: string): FakeDb {
 const files = (list: { image: GalleryImage }[]) => list.map((photo) => photo.image.file);
 
 describe("the gallery photos of the result screen", () => {
-  it("lists 3 looks and 3 accessories of the predominant style and 2 looks of the secondary without repeating a look", async () => {
+  it("lists 6 + 3 looks and 6 accessories of the predominant style and 4 looks and 3 accessories of the secondary without repeating a photo", async () => {
     const loaded = await loadResultPhotos(fakeDb(makeAttemptId(1)), ORDER, contentOf("esportivo_natural", "tradicional"), {
       galleryDir: dir,
       manifest: realInventory,
     });
-    expect(loaded.predominantLooks).toHaveLength(3);
-    expect(loaded.predominantAccessories).toHaveLength(3);
-    expect(loaded.secondaryLooks).toHaveLength(2);
+    expect(loaded.predominantLooks).toHaveLength(6);
+    expect(loaded.predominantPiecesLooks).toHaveLength(3);
+    expect(loaded.predominantAccessories).toHaveLength(6);
+    expect(loaded.secondaryLooks).toHaveLength(4);
+    // Tradicional has no accessories in the test inventory beyond its own list; esportivo is the predominant.
+    expect(loaded.secondaryAccessories).toHaveLength(3);
     expect(loaded.predominantLooks.every((p) => p.image.style === "esportivo_natural" && p.image.kind === "look")).toBe(true);
     expect(loaded.predominantAccessories.every((p) => p.image.style === "esportivo_natural" && p.image.kind === "accessory")).toBe(true);
     expect(loaded.secondaryLooks.every((p) => p.image.style === "tradicional" && p.image.kind === "look")).toBe(true);
-    const all = [...files(loaded.predominantLooks), ...files(loaded.predominantAccessories), ...files(loaded.secondaryLooks)];
+    const all = Object.values(loaded).flatMap((list) => files(list));
     expect(new Set(all).size).toBe(all.length);
   });
 
@@ -72,7 +75,14 @@ describe("the gallery photos of the result screen", () => {
     expect(RESULT_GALLERY_LIMITS["predominant-looks"]).toBe(GALLERY_COUNTS.predominantLooks);
     expect(RESULT_GALLERY_LIMITS["predominant-accessories"]).toBe(GALLERY_COUNTS.predominantAccessories);
     expect(RESULT_GALLERY_LIMITS["secondary-looks"]).toBe(GALLERY_COUNTS.secondaryLooks);
-    expect(RESULT_GALLERY_PLACES).toHaveLength(3);
+    expect(RESULT_GALLERY_LIMITS["predominant-pieces-looks"]).toBe(GALLERY_COUNTS.predominantPiecesLooks);
+    expect(RESULT_GALLERY_LIMITS["secondary-accessories"]).toBe(GALLERY_COUNTS.secondaryAccessories);
+    expect(RESULT_GALLERY_LIMITS["inspiration-looks"]).toBe(GALLERY_COUNTS.inspirationLooksMax);
+    expect(RESULT_GALLERY_PLACES).toHaveLength(6);
+    // The first three places keep their old order, so an old list of places stays a prefix.
+    expect(RESULT_GALLERY_PLACES.slice(0, 3)).toEqual(["predominant-looks", "secondary-looks", "predominant-accessories"]);
+    // Every place fits the single digit the photo route accepts.
+    for (const place of RESULT_GALLERY_PLACES) expect(RESULT_GALLERY_LIMITS[place]).toBeLessThanOrEqual(9);
   });
 
   it("the screen selection equals the PDF selection for 100 attempt identifiers and does not change between runs", async () => {
@@ -110,7 +120,7 @@ describe("the gallery photos of the result screen", () => {
       galleryDir: dir,
       manifest: realInventory,
     });
-    expect(criativo.predominantLooks).toHaveLength(3);
+    expect(criativo.predominantLooks).toHaveLength(6);
     expect(criativo.predominantAccessories).toEqual([]);
     const gallery = buildResultGallery(TOKEN, criativo);
     expect(gallery["predominant-accessories"]).toEqual([]);
@@ -148,7 +158,7 @@ describe("the gallery photos of the result screen", () => {
       }
       // The positions are counted after the skip, so the list and the route agree.
       const gallery = buildResultGallery(TOKEN, loaded);
-      expect(gallery["predominant-looks"].map((p) => p.position)).toEqual([1, 2]);
+      expect(gallery["predominant-looks"].map((p) => p.position)).toEqual([1, 2, 3, 4, 5]);
     } finally {
       writeFileSync(brokenPath, brokenBytes);
       writeFileSync(damagedPath, damagedBytes);
@@ -181,18 +191,19 @@ describe("the gallery photos of the result screen", () => {
     });
     const gallery = buildResultGallery(TOKEN, loaded);
     const all = RESULT_GALLERY_PLACES.flatMap((place) => gallery[place]);
-    expect(all).toHaveLength(8);
+    expect(all).toHaveLength(Object.values(loaded).flat().length);
+    expect(all.length).toBeGreaterThan(8);
     for (const place of RESULT_GALLERY_PLACES) {
       gallery[place].forEach((photo, index) => {
         expect(photo.place).toBe(place);
         expect(photo.position).toBe(index + 1);
         expect(photo.src).toBe(resultPhotoPath(TOKEN, place, index + 1));
         expect(photo.src).toMatch(
-          new RegExp(`^/api/diagnostico/result/gallery/${TOKEN}/(predominant-looks|secondary-looks|predominant-accessories)/[1-3]$`),
+          new RegExp(`^/api/diagnostico/result/gallery/${TOKEN}/(predominant-looks|secondary-looks|predominant-accessories|predominant-pieces-looks|secondary-accessories|inspiration-looks)/[1-8]$`),
         );
         expect(photo.src).not.toContain(attemptId);
         expect(photo.src).not.toMatch(/\.jpe?g|esportivo|tradicional|romantico|\/looks\/|\/accessories\//);
-        const original = [...loaded.predominantLooks, ...loaded.secondaryLooks, ...loaded.predominantAccessories].find(
+        const original = Object.values(loaded).flat().find(
           (p) => p.image.width === photo.width && p.image.height === photo.height,
         );
         expect(original).toBeDefined();
@@ -207,7 +218,9 @@ describe("the gallery photos of the result screen", () => {
     });
     expect(photoAt(loaded, "predominant-looks", 1)).toBe(loaded.predominantLooks[0].data);
     expect(photoAt(loaded, "secondary-looks", 2)).toBe(loaded.secondaryLooks[1].data);
-    expect(photoAt(loaded, "secondary-looks", 3)).toBeNull();
+    expect(photoAt(loaded, "secondary-looks", 5)).toBeNull();
+    expect(photoAt(loaded, "predominant-pieces-looks", 1)).toBe(loaded.predominantPiecesLooks[0].data);
+    expect(photoAt(loaded, "secondary-accessories", 1)).toBe(loaded.secondaryAccessories[0].data);
     expect(photoAt(loaded, "predominant-looks", 0)).toBeNull();
   });
 });

@@ -35,8 +35,13 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
   ];
   const predominantName = STYLE_LABELS[content.predominant.style as Style];
   const secondaryName = STYLE_LABELS[content.secondary.style as Style];
-  const hasSecondaryLooks = gallery["secondary-looks"].length > 0;
-  const hasAccessoryPhotos = gallery["predominant-accessories"].length > 0;
+  // Interim (RF-01 of the larger gallery): the rows below still hold their old number of photos until the
+  // result screen feature lays out the larger gallery. It removes these three cuts.
+  const predominantLooks = gallery["predominant-looks"].slice(0, 3);
+  const secondaryLooks = gallery["secondary-looks"].slice(0, 2);
+  const predominantAccessories = gallery["predominant-accessories"].slice(0, 3);
+  const hasSecondaryLooks = secondaryLooks.length > 0;
+  const hasAccessoryPhotos = predominantAccessories.length > 0;
 
   async function download() {
     setDownloading(true);
@@ -118,9 +123,9 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
           ) : null}
           <p className="min-w-0 text-base leading-relaxed text-secondary">{result.paragraphs[1]}</p>
         </div>
-        <ResultGalleryRow place="secondary-looks" photos={gallery["secondary-looks"]} styleName={secondaryName} />
+        <ResultGalleryRow place="secondary-looks" photos={secondaryLooks} styleName={secondaryName} />
         <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[2]}</p>
-        <ResultGalleryRow place="predominant-looks" photos={gallery["predominant-looks"]} styleName={predominantName} />
+        <ResultGalleryRow place="predominant-looks" photos={predominantLooks} styleName={predominantName} />
       </section>
 
       <section className="mt-10">
@@ -164,7 +169,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
         </ul>
         <ResultGalleryRow
           place="predominant-accessories"
-          photos={gallery["predominant-accessories"]}
+          photos={predominantAccessories}
           styleName={predominantName}
         />
         {images.accessories && !hasAccessoryPhotos ? (

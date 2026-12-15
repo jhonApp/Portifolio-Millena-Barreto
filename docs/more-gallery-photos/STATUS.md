@@ -1,0 +1,34 @@
+# Feature status
+
+Central state of the larger gallery in the PDF and on the result screen (docs/prd/PRD-More-Gallery-Photos.md). Updated by `spec-writer`, `implement-feature` and `verify-feature`. Read it first when starting a session. A feature is done only when `verify-feature` sets `success`.
+Format: see `~/.claude/skills/spec-writer/status-template.md`.
+The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They are not the IDs of `docs/STATUS.md`, `docs/result-gallery/STATUS.md`, `docs/pdf-gallery/STATUS.md` or the other initiatives.
+
+| ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
+|---|---|---|---|---|---|---|---|---|---|
+| RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-15 @ f54d025 |
+| RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 0/3 | 0/12 | n/a | spec ready | none |
+| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 0/3 | 0/7 | n/a | spec ready | none |
+
+## Criteria
+
+### RF-01. Larger Gallery Selection and Delivery
+Last run: 2026-12-15, commit f54d025 (verify-feature, cycle 1)
+- ✓ 1. 6 + 3 predominant looks, 6 accessories, 4 secondary looks, 3 secondary accessories, no repeat; at most 30 for every style pair (pdf-gallery-selection.test.ts)
+- ✓ 2. First 3 looks, first 3 accessories and first 2 secondary looks unchanged for 100 attempts and every style pair (pdf-gallery-selection-compat.test.ts, frozen copy of the old rule)
+- ✓ 3. Same files over 100 runs (pdf-gallery-selection.test.ts)
+- ✓ 4. Inspiration: 2 looks each of the other styles with a score above 0, by score, ties by STYLES order, at most 8 (pdf-gallery-selection.test.ts)
+- ✓ 5. Fewer photos than asked: what exists, no error (pdf-gallery-selection.test.ts)
+- ✓ 6. A valid link serves the JPEG of every place (result-gallery-route.test.ts)
+- ✓ 7. Invalid, expired, revoked link or unpaid order: one 404 (result-gallery-route.test.ts)
+- ✓ 8. Place or position outside the selection: 404 (result-gallery-handler.test.ts, result-gallery-route.test.ts)
+- ✓ 9. Missing or non-JPEG file left out in all six places (pdf-gallery-photos.test.ts, result-gallery.test.ts)
+- ✓ 10. Addresses hold only token, place and position (result-gallery.test.ts)
+- Full suites (fresh): 599 unit and 548 integration tests pass; typecheck clean; lint at the 6 known warnings.
+- Cross-feature criteria are proven by RF-02 and RF-03.
+
+### RF-02. Larger Gallery on the Result Screen
+Not run yet. 10 criteria and 2 cross-feature criteria in `RF-02-larger-gallery-on-the-result-screen/spec.md` Section 7.
+
+### RF-03. Larger Gallery in the PDF
+Not run yet. 5 criteria and 2 cross-feature criteria in `RF-03-larger-gallery-in-the-pdf/spec.md` Section 7. Open: the size limit of the PDF bucket (see its spec).
