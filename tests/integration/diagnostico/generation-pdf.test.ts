@@ -51,7 +51,7 @@ describe("the diagnosis PDF", () => {
     expect(compact(read.pages[0])).toContain(compact(CUSTOMER));
   });
 
-  it("the PDF has the eight parts in order", () => {
+  it("the PDF has the nine parts in order", () => {
     const expected = [
       "Diagnóstico de Estilo Pessoal",
       PART_TITLES.predominant,
@@ -60,14 +60,16 @@ describe("the diagnosis PDF", () => {
       PART_TITLES.pieces,
       PART_TITLES.combinations,
       PART_TITLES.guidance,
+      PART_TITLES.inspiration,
       PART_TITLES.closing,
     ];
-    expect(read.pages).toHaveLength(8);
+    // The sample customer chose every style, so the gallery has an inspiration page (page 8).
+    expect(read.pages).toHaveLength(9);
     expected.forEach((title, index) => {
       expect(compact(read.pages[index]), `part ${index + 1}`).toContain(compact(title));
     });
     // The closing page carries the signature.
-    expect(compact(read.pages[7])).toContain("millenabarreto");
+    expect(compact(read.pages[8])).toContain("millenabarreto");
   });
 
   it("the PDF shows the content of the diagnosis", () => {
@@ -86,9 +88,9 @@ describe("the diagnosis PDF", () => {
     expect(read.pages[1]).toContain(`o seu estilo predominante é o ${content.predominant.label}`);
   });
 
-  it("the PDF is A4 with 6 to 8 pages", () => {
+  it("the PDF is A4 with 6 to 9 pages", () => {
     expect(read.pages.length).toBeGreaterThanOrEqual(6);
-    expect(read.pages.length).toBeLessThanOrEqual(8);
+    expect(read.pages.length).toBeLessThanOrEqual(9);
     expect(Math.round(read.width)).toBe(595);
     expect(Math.round(read.height)).toBe(842);
   });
@@ -120,16 +122,17 @@ describe("the diagnosis PDF", () => {
     expect(pdfStyleImage(content.predominant.style)).not.toBeNull();
     expect(pdfStyleImage(content.secondary.style)).not.toBeNull();
     // cover (predominant, under a dark layer), the two style pages, two thumbnails on the numbers page,
-    // then 3 looks, 3 accessories and 2 secondary looks, and none on the closing page.
-    expect(await imagesPerPage(pdf)).toEqual([1, 1, 1, 2, 3, 3, 2, 0]);
+    // then 6 looks beside the style image on page 2, 3 pieces looks, 6 accessories, 4 looks and 3 accessories of
+    // the second style, 8 inspiration looks, and none on the closing page.
+    expect(await imagesPerPage(pdf)).toEqual([1, 7, 1, 2, 3, 6, 7, 8, 0]);
   });
 
   it("every style has a light image file for the PDF", () => {
     for (const style of STYLES) expect(pdfStyleImage(style), style).not.toBeNull();
   });
 
-  it("the PDF with the gallery stays under 1.5 MB", () => {
-    expect(read.bytes).toBeLessThanOrEqual(1.5 * 1024 * 1024);
+  it("the PDF with the full gallery stays under the 5 MB limit", () => {
+    expect(read.bytes).toBeLessThanOrEqual(DIAGNOSIS_PDF_MAX_BYTES);
   });
 
   it("a missing image file does not fail the render: the page keeps its text", async () => {
@@ -141,7 +144,7 @@ describe("the diagnosis PDF", () => {
       const withoutImages = await readPdf(bytes);
       expect(withoutImages.pages).toHaveLength(8);
       expect(withoutImages.pages[1]).toContain(content.predominant.label);
-      expect(await imagesPerPage(bytes)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+      expect(await imagesPerPage(bytes)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]); // no photo, so no inspiration page
     } finally {
       vi.restoreAllMocks();
     }
