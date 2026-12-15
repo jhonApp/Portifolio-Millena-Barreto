@@ -9,8 +9,11 @@ import type { GallerySelection } from "./pdf-gallery-selection";
 export type LoadedPhoto = { image: GalleryImage; data: Buffer };
 export type LoadedGallery = {
   predominantLooks: LoadedPhoto[];
+  predominantPiecesLooks: LoadedPhoto[];
   predominantAccessories: LoadedPhoto[];
   secondaryLooks: LoadedPhoto[];
+  secondaryAccessories: LoadedPhoto[];
+  inspirationLooks: LoadedPhoto[];
 };
 
 /** A JPEG starts with FF D8 FF and ends with FF D9. */
@@ -58,7 +61,10 @@ export function loadGalleryPhotos(
 ): LoadedGallery {
   return {
     predominantLooks: loadList(selection.predominantLooks, galleryDir, onSkip),
+    predominantPiecesLooks: loadList(selection.predominantPiecesLooks, galleryDir, onSkip),
     predominantAccessories: loadList(selection.predominantAccessories, galleryDir, onSkip),
     secondaryLooks: loadList(selection.secondaryLooks, galleryDir, onSkip),
+    secondaryAccessories: loadList(selection.secondaryAccessories, galleryDir, onSkip),
+    inspirationLooks: loadList(selection.inspirationLooks, galleryDir, onSkip),
   };
 }

@@ -286,9 +286,10 @@ describe("the gallery of the PDF", () => {
     });
     const size = (list: { width: number; height: number }[]) => list.map((i) => `${i.width}x${i.height}`);
     expect(size(stored[4])).toEqual(size(rendered[4]));
-    expect(size(stored[4])).toEqual(size(selection.predominantLooks));
-    expect(size(stored[5])).toEqual(size(selection.predominantAccessories));
-    expect(size(stored[6])).toEqual(size(selection.secondaryLooks));
+    // Until the PDF feature of the larger gallery, the PDF draws the first 3 + 3 + 2 photos of the selection.
+    expect(size(stored[4])).toEqual(size(selection.predominantLooks.slice(0, 3)));
+    expect(size(stored[5])).toEqual(size(selection.predominantAccessories.slice(0, 3)));
+    expect(size(stored[6])).toEqual(size(selection.secondaryLooks.slice(0, 2)));
   });
 });
 

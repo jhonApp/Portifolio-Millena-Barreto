@@ -6,7 +6,6 @@ import ResultView from "@/components/Diagnostico/ResultView";
 import { STYLES, STYLE_LABELS } from "@/lib/diagnostico/constants";
 import {
   EMPTY_RESULT_GALLERY,
-  RESULT_GALLERY_LIMITS,
   resultPhotoPath,
   type ResultGallery,
   type ResultGalleryPlace,
@@ -35,9 +34,10 @@ const content: DiagnosisContent = {
 };
 
 function galleryOf(counts: Partial<Record<ResultGalleryPlace, number>>): ResultGallery {
-  const gallery: ResultGallery = { "predominant-looks": [], "secondary-looks": [], "predominant-accessories": [] };
+  const gallery: ResultGallery = { ...EMPTY_RESULT_GALLERY };
   for (const place of Object.keys(gallery) as ResultGalleryPlace[]) {
-    const count = counts[place] ?? RESULT_GALLERY_LIMITS[place];
+    // The screen still lays out the old three rows (the larger gallery comes with its own feature).
+    const count = counts[place] ?? SCREEN_ROWS[place] ?? 0;
     gallery[place] = Array.from({ length: count }, (_, i) => ({
       place,
       position: i + 1,
@@ -48,6 +48,13 @@ function galleryOf(counts: Partial<Record<ResultGalleryPlace, number>>): ResultG
   }
   return gallery;
 }
+
+// What the screen shows today: the places of the larger gallery that have no row yet are empty.
+const SCREEN_ROWS: Partial<Record<ResultGalleryPlace, number>> = {
+  "predominant-looks": 3,
+  "secondary-looks": 2,
+  "predominant-accessories": 3,
+};
 
 const noImages: ResultImages = { predominant: null, secondary: null, pieces: null, accessories: null };
 

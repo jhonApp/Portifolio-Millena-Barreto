@@ -108,11 +108,15 @@ describe("GET /api/diagnostico/result/gallery/[token]/[place]/[position]", () =>
     }
     for (const [place, position] of [
       ["predominant-looks", "0"],
-      ["predominant-looks", "4"],
-      ["secondary-looks", "3"],
+      ["predominant-looks", "7"],
+      ["secondary-looks", "5"],
+      ["predominant-pieces-looks", "4"],
+      ["secondary-accessories", "4"],
+      ["inspiration-looks", "9"],
       ["predominant-looks", "-1"],
       ["predominant-looks", "1.5"],
       ["predominant-looks", "01"],
+      ["predominant-looks", "09"],
       ["predominant-looks", "x"],
       ["secondary", "1"],
       ["../../etc", "1"],

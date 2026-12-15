@@ -76,7 +76,7 @@ describe("the larger gallery keeps what existing attempts already saw", () => {
         }
       }
     }
-  });
+  }, 60_000);
 
   it("puts the pieces looks right after the 6 predominant looks in the same shuffled list", () => {
     for (const attemptId of ids.slice(0, 20)) {

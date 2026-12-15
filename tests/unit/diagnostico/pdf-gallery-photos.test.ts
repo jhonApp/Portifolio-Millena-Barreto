@@ -31,8 +31,11 @@ beforeAll(async () => {
 
 const selection = (list: GalleryImage[]): GallerySelection => ({
   predominantLooks: list,
+  predominantPiecesLooks: [],
   predominantAccessories: [],
   secondaryLooks: [],
+  secondaryAccessories: [],
+  inspirationLooks: [],
 });
 
 describe("the gallery photo loader", () => {
@@ -64,9 +67,35 @@ describe("the gallery photo loader", () => {
     expect(loaded.predominantLooks).toHaveLength(1);
   });
 
+  it("skips a missing or non-JPEG photo in any of the six places and reports it", () => {
+    const bad = [
+      { ...good, file: "x/missing.jpg" },
+      { ...good, file: "tradicional/looks/empty.jpg" },
+      { ...good, file: "tradicional/looks/text.jpg" },
+    ];
+    const reported: string[] = [];
+    const loaded = loadGalleryPhotos(
+      {
+        predominantLooks: [good, ...bad],
+        predominantPiecesLooks: [good, ...bad],
+        predominantAccessories: [good, ...bad],
+        secondaryLooks: [good, ...bad],
+        secondaryAccessories: [good, ...bad],
+        inspirationLooks: [good, ...bad],
+      },
+      dir,
+      (image) => reported.push(image.file),
+    );
+    for (const list of Object.values(loaded)) expect(list).toHaveLength(1);
+    expect(reported).toHaveLength(18);
+  });
+
   it("keeps the three rows apart", () => {
     mkdirSync(path.join(dir, "x"), { recursive: true });
-    const loaded = loadGalleryPhotos({ predominantLooks: [good], predominantAccessories: [good], secondaryLooks: [] }, dir);
+    const loaded = loadGalleryPhotos(
+      { ...selection([]), predominantLooks: [good], predominantAccessories: [good], secondaryLooks: [] },
+      dir,
+    );
     expect([loaded.predominantLooks.length, loaded.predominantAccessories.length, loaded.secondaryLooks.length]).toEqual([1, 1, 0]);
   });
 });
