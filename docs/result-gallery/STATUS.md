@@ -7,7 +7,7 @@ The IDs RF-01 and RF-02 here are the ones of the result gallery PRD. They are no
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Gallery Photo Delivery to the Result Screen | 1 | none | yes | 2/2 | 8/8 | n/a | success | 2026-12-15 @ ebe00cd |
-| RF-02 | Gallery Photos in the Result Screen | 2 | RF-01 | yes | 2/2 | 10/10 | n/a | implemented | 2026-12-15 @ 59b74a9 |
+| RF-02 | Gallery Photos in the Result Screen | 2 | RF-01 | yes | 2/2 | 10/10 | n/a | success | 2026-12-15 @ c568257 |
 
 ## Criteria
 
@@ -24,7 +24,7 @@ Last run: 2026-12-15, commit ebe00cd (verify-feature, cycle 1)
 - Full suites at ebe00cd: 575 unit and 546 integration tests pass.
 
 ### RF-02. Gallery Photos in the Result Screen
-Last run: 2026-12-15, commit 59b74a9 (implement-feature)
+Last run: 2026-12-15, commit c568257 (verify-feature, cycle 1)
 - ✓ 1. Row of 3 predominant looks after the last paragraph, with alt (result-view-gallery.test.ts::shows a row of 3 looks in the predominant style section, each with its alternative text)
 - ✓ 2. 2 secondary looks after the second style text, thumbnail gone, kept when none (result-view-gallery.test.ts, two tests)
 - ✓ 3. 3 accessories in place of the empty slot (result-view-gallery.test.ts::shows a row of 3 accessories in the accessories section in place of the empty slot)
@@ -35,5 +35,6 @@ Last run: 2026-12-15, commit 59b74a9 (implement-feature)
 - ✓ 8. Fewer photos keep the same width (result-view-gallery.test.ts::a row of 2 uses the same photo width as a row of 3; browser: one photo blocked leaves 2 of 99 px)
 - ✓ Hand-off: 8 addresses in the right sections and loading through the RF-01 route (result-gallery-handoff.test.ts, first test)
 - ✓ Hand-off: the 8 screen photos are the PDF photos (result-gallery-handoff.test.ts, second test)
-- Full suites: 589 unit and 548 integration tests pass; typecheck clean; lint at the 6 known warnings.
+- Full suites at c568257: 589 unit (1 skipped, not from this diff) and 548 integration tests pass; typecheck clean; lint at the 6 known warnings.
+- Browser run (360 and 1280 px, headless Chromium): criteria 1 to 5, 7 and 8 seen on the page; criterion 6 by the markup test.
 - Not run: questionnaire version 1 for the integration suite (this change does not touch the quiz), a real device, a PDF page-by-page visual comparison (compared by file name).
