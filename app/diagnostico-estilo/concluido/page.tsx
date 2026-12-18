@@ -26,15 +26,15 @@ export default async function CompletionPage() {
 
   return (
     <section className="mx-auto max-w-[560px] py-4 xl:py-12">
-      <h1 className="font-primary text-[40px] leading-none text-primary xl:text-[64px]">
+      <h1 className="font-primary text-[40px] leading-none text-ink xl:text-[64px]">
         Você está a um passo de descobrir sua essência!
       </h1>
-      <p className="mt-4 text-base text-secondary">
+      <p className="mt-4 text-base text-muted">
         Suas respostas foram registradas. Agora, vamos transformar suas escolhas em um diagnóstico
         personalizado para revelar seus estilos predominantes.
       </p>
 
-      <ul className="mt-8 space-y-2 rounded-lg border border-neutral-300 p-5 text-sm text-primary">
+      <ul className="mt-8 space-y-2 rounded-lg border border-blush p-5 text-sm text-ink">
         <li className="font-semibold">Questionário concluído</li>
         <li>15 de 15 perguntas respondidas</li>
         <li>Produto: Diagnóstico de Estilo Pessoal</li>
@@ -46,7 +46,7 @@ export default async function CompletionPage() {
       ) : (
         <Link
           href={CHECKOUT_PATH}
-          className="btn btn-accent mt-8 w-full text-center text-sm font-semibold uppercase tracking-wider"
+          className="btn btn-action mt-8 w-full text-center text-sm font-semibold uppercase tracking-wider"
         >
           RECEBER MEU DIAGNÓSTICO
         </Link>

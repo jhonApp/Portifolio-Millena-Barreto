@@ -35,7 +35,7 @@ export default function DeletionConfirm({ token }: { token: string }) {
 
   if (state === "completed" || state === "pending") {
     return (
-      <p role="status" className="rounded-lg bg-accent/10 p-4 text-base text-primary">
+      <p role="status" className="rounded-lg bg-blush p-4 text-base text-ink">
         {MESSAGES[state]}
       </p>
     );
@@ -44,8 +44,8 @@ export default function DeletionConfirm({ token }: { token: string }) {
   if (state === "expired") {
     return (
       <div role="alert">
-        <p className="text-base text-primary">{DELETION_EXPIRED_NOTICE}</p>
-        <Link href={DELETION_PATH} className="btn btn-accent mt-6 w-full text-sm font-semibold uppercase tracking-wider">
+        <p className="text-base text-ink">{DELETION_EXPIRED_NOTICE}</p>
+        <Link href={DELETION_PATH} className="btn btn-action mt-6 w-full text-sm font-semibold uppercase tracking-wider">
           Fazer novo pedido
         </Link>
       </div>
@@ -61,7 +61,7 @@ export default function DeletionConfirm({ token }: { token: string }) {
         type="button"
         onClick={confirm}
         disabled={state === "sending"}
-        className="btn btn-accent mt-2 w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
+        className="btn btn-action mt-2 w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
       >
         {state === "sending" ? "Excluindo…" : "Confirmar exclusão"}
       </button>

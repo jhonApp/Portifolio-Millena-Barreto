@@ -19,7 +19,7 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 export function TestModeNotice({ reduceMotion }: { reduceMotion: boolean }) {
   return (
     <div data-testid="test-mode" className="flex flex-col items-center gap-4 text-center" role="status">
-      <h2 tabIndex={-1} className="text-[22px] font-semibold text-primary outline-none">
+      <h2 tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">
         {TEST_MODE_TITLE}
       </h2>
       <LoadingLine label={TEST_MODE_TITLE} durationMs={HANDOFF_FILL_MS} endAt={HANDOFF_FILL_TO} reduceMotion={reduceMotion} />
@@ -31,7 +31,7 @@ export function TestModeNotice({ reduceMotion }: { reduceMotion: boolean }) {
 export function TestPreparing() {
   return (
     <div className="text-center" role="status">
-      <h2 tabIndex={-1} className="text-[22px] font-semibold text-primary outline-none">
+      <h2 tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">
         {TITLE_PREPARING}
       </h2>
     </div>

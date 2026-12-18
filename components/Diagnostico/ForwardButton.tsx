@@ -32,7 +32,7 @@ export default function ForwardButton({
       onClick={onClick}
       disabled={disabled}
       data-saving={saving ? "true" : "false"}
-      className="btn btn-accent text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
+      className="btn btn-action text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
     >
       <span className="grid">
         <span data-slot="label" aria-hidden={saving ? "true" : undefined} className={`${cell} ${saving ? "invisible" : ""}`}>

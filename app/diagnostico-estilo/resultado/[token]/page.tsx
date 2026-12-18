@@ -25,8 +25,8 @@ export default async function ResultPage({ params }: { params: { token: string }
   if (state.state === "invalid") {
     return (
       <section className="mx-auto max-w-[560px] py-8 text-center">
-        <h1 className="font-primary text-[34px] leading-none text-primary xl:text-[48px]">{EXPIRED_LINK_NOTICE}</h1>
-        <Link href={RESULT_PATH} className="btn btn-accent mt-8 w-full text-sm font-semibold uppercase tracking-wider">
+        <h1 className="font-primary text-[34px] leading-none text-ink xl:text-[48px]">{EXPIRED_LINK_NOTICE}</h1>
+        <Link href={RESULT_PATH} className="btn btn-action mt-8 w-full text-sm font-semibold uppercase tracking-wider">
           Pedir novo link
         </Link>
       </section>
@@ -36,7 +36,7 @@ export default async function ResultPage({ params }: { params: { token: string }
   if (state.state === "unpaid") {
     return (
       <section className="mx-auto max-w-[560px] py-8 text-center">
-        <h1 className="font-primary text-[34px] leading-none text-primary xl:text-[48px]">
+        <h1 className="font-primary text-[34px] leading-none text-ink xl:text-[48px]">
           Pagamento ainda não confirmado
         </h1>
       </section>

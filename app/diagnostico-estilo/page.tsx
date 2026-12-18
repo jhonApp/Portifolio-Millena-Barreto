@@ -18,14 +18,14 @@ export default function DiagnosticoEntryPage({
   return (
     <section className="mx-auto max-w-[560px] py-4 xl:py-12">
       {expired ? (
-        <p role="status" className="mb-6 rounded-lg bg-accent/10 p-3 text-sm text-primary">
+        <p role="status" className="mb-6 rounded-lg bg-blush p-3 text-sm text-ink">
           {SESSION_EXPIRED_NOTICE}
         </p>
       ) : null}
-      <h1 className="font-primary text-[40px] leading-none text-primary xl:text-[64px]">
+      <h1 className="font-primary text-[40px] leading-none text-ink xl:text-[64px]">
         Antes de começar, vamos nos conhecer
       </h1>
-      <p className="mt-4 text-sm text-secondary">
+      <p className="mt-4 text-sm text-muted">
         15 perguntas · R$ 9,90 no Pix · resultado após a confirmação do pagamento
       </p>
       <div className="mt-8">

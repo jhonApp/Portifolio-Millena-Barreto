@@ -44,14 +44,14 @@ export default function QuestionnaireNavBar({
   return (
     <nav
       aria-label="Navegação do questionário"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-blush bg-white"
     >
       <div className="mx-auto flex max-w-[688px] items-center justify-between gap-4 px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         {showBack ? (
           <button
             type="button"
             onClick={onBack}
-            className="btn border border-neutral-300 text-sm font-semibold uppercase tracking-wider text-primary disabled:opacity-50"
+            className="btn border border-blush text-sm font-semibold uppercase tracking-wider text-ink disabled:opacity-50"
           >
             Anterior
           </button>

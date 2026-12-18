@@ -34,10 +34,10 @@ export default async function CheckoutPage() {
   if (screen.kind === "test") {
     return (
       <section className="mx-auto max-w-[560px] py-4 xl:py-10">
-        <h1 className="font-primary text-[36px] leading-none text-primary xl:text-[56px]">
+        <h1 className="font-primary text-[36px] leading-none text-ink xl:text-[56px]">
           Diagnóstico de Estilo Pessoal — Millena Barreto
         </h1>
-        <div className="mt-8 rounded-lg border border-neutral-300 p-5">
+        <div className="mt-8 rounded-lg border border-blush p-5">
           <TestCheckout />
         </div>
       </section>
@@ -46,17 +46,17 @@ export default async function CheckoutPage() {
 
   return (
     <section className="mx-auto max-w-[560px] py-4 xl:py-10">
-      <h1 className="font-primary text-[36px] leading-none text-primary xl:text-[56px]">
+      <h1 className="font-primary text-[36px] leading-none text-ink xl:text-[56px]">
         Diagnóstico de Estilo Pessoal — Millena Barreto
       </h1>
-      <p className="mt-4 text-lg font-semibold text-primary">
+      <p className="mt-4 text-lg font-semibold text-ink">
         {formatPrice(PRICE_CENTS)} — pagamento único via Pix
       </p>
 
-      <ul className="mt-6 space-y-2 text-sm text-secondary">
+      <ul className="mt-6 space-y-2 text-sm text-muted">
         {BENEFITS.map((benefit) => (
           <li key={benefit} className="flex gap-2">
-            <span aria-hidden="true" className="text-accent">
+            <span aria-hidden="true" className="text-decoration">
               ✓
             </span>
             {benefit}
@@ -64,11 +64,11 @@ export default async function CheckoutPage() {
         ))}
       </ul>
 
-      <div className="mt-8 rounded-lg border border-neutral-300 p-5">
+      <div className="mt-8 rounded-lg border border-blush p-5">
         <Checkout />
       </div>
 
-      <p className="mt-4 text-center text-xs text-secondary">
+      <p className="mt-4 text-center text-xs text-muted">
         Pagamento processado com segurança pela AbacatePay.
       </p>
     </section>

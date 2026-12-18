@@ -69,7 +69,7 @@ export function GalleryRows({ photos, perRow, altFor, onFail, className = "mt-5"
                 loading="lazy"
                 unoptimized
                 onError={() => onFail(photo.position)}
-                className="h-auto w-full rounded-lg bg-neutral-200"
+                className="h-auto w-full rounded-lg bg-soft"
               />
             </div>
           ))}

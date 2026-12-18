@@ -22,17 +22,17 @@ export default function LoadingLine({
   const end = Math.min(1, Math.max(0, endAt));
   return (
     <div data-testid="loading-line" className="w-full">
-      <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-neutral-200">
+      <div aria-hidden="true" className="h-1 w-full overflow-hidden rounded-full bg-soft">
         <motion.div
           data-animated={reduceMotion ? "false" : "true"}
           data-end={end}
-          className="h-full w-full origin-left rounded-full bg-accent"
+          className="h-full w-full origin-left rounded-full bg-action"
           initial={reduceMotion ? false : { scaleX: 0 }}
           animate={{ scaleX: reduceMotion ? 1 : end }}
           transition={{ duration: reduceMotion ? 0 : durationMs / 1000, ease: "linear" }}
         />
       </div>
-      <p role="status" className="mt-3 text-sm text-secondary">
+      <p role="status" className="mt-3 text-sm text-muted">
         {label}
       </p>
     </div>
