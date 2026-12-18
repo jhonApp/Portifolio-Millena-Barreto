@@ -9,7 +9,7 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 | RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 1219eb1 |
 | RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 0/3 | 0/9 | n/a | spec ready | none |
 | RF-03 | Palette in the PDF | 2 | RF-01 | yes | 0/2 | 0/7 | n/a | spec ready | none |
-| RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 3/3 | 6/6 | n/a | implemented | 2026-12-18 @ 82dfb9d |
+| RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 4ded470 |
 
 ## Criteria
 
@@ -29,7 +29,7 @@ Not run yet.
 Not run yet.
 
 ### RF-04. Palette in the E-mails
-Run 2026-12-18 at 82dfb9d (implement-feature):
+Run 2026-12-18 at 4ded470 (verify-feature):
 - ✓ 1 Diagnosis e-mail roles, no old values (diagnosis-email.test.ts "uses the palette roles"; palette-email.test.ts)
 - ✓ 2 Deletion e-mails roles, no old values (deletion-email.test.ts; palette-email.test.ts)
 - ✓ 3 Subject, text and masked html unchanged (palette-email.test.ts golden comparison)
