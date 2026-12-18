@@ -57,7 +57,7 @@ export default function ChapterScreen({
         initial={reduceMotion ? false : { opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reduceMotion ? 0 : BADGE_ANIMATION_S, ease: "easeOut" }}
-        className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-accent bg-accent/10"
+        className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-action bg-blush"
       >
         <svg
           width="44"
@@ -70,15 +70,15 @@ export default function ChapterScreen({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-accent"
+          className="text-action"
         >
           <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z" />
         </svg>
       </motion.div>
-      <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-[22px] font-semibold text-primary outline-none">
+      <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">
         {chapter.badge}
       </h2>
-      <p className="max-w-[420px] text-base text-secondary">{chapter.message}</p>
+      <p className="max-w-[420px] text-base text-muted">{chapter.message}</p>
       <div className="mt-2 w-full max-w-[420px]">
         <LoadingLine label={CHAPTER_ADVANCE_LABEL} durationMs={CHAPTER_ADVANCE_MS} reduceMotion={reduceMotion} />
       </div>

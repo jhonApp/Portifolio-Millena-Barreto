@@ -47,7 +47,7 @@ function ConsentLabel() {
   return (
     <span>
       {before}
-      <Link href={PRIVACY_PATH} className="text-accent underline underline-offset-4" target="_blank">
+      <Link href={PRIVACY_PATH} className="text-action underline underline-offset-4" target="_blank">
         Política de Privacidade
       </Link>
       {after}
@@ -158,7 +158,7 @@ export default function RegistrationForm() {
     // link parameter) as the form destination.
     <form onSubmit={handleSubmit} action={ENTRY_PATH} noValidate className="flex flex-col gap-6">
       <div>
-        <label htmlFor="field-fullName" className="mb-2 block text-sm font-medium text-primary">
+        <label htmlFor="field-fullName" className="mb-2 block text-sm font-medium text-ink">
           Nome completo
         </label>
         <input
@@ -166,7 +166,7 @@ export default function RegistrationForm() {
           name="fullName"
           type="text"
           autoComplete="name"
-          className="input"
+          className="diag-input"
           value={values.fullName}
           onChange={(e: ChangeEvent<HTMLInputElement>) => update("fullName", e.target.value)}
           onBlur={() => touch("fullName")}
@@ -177,7 +177,7 @@ export default function RegistrationForm() {
       </div>
 
       <div>
-        <label htmlFor="field-email" className="mb-2 block text-sm font-medium text-primary">
+        <label htmlFor="field-email" className="mb-2 block text-sm font-medium text-ink">
           E-mail
         </label>
         <input
@@ -185,7 +185,7 @@ export default function RegistrationForm() {
           name="email"
           type="email"
           autoComplete="email"
-          className="input"
+          className="diag-input"
           value={values.email}
           onChange={(e: ChangeEvent<HTMLInputElement>) => update("email", e.target.value)}
           onBlur={() => touch("email")}
@@ -196,7 +196,7 @@ export default function RegistrationForm() {
       </div>
 
       <div>
-        <label htmlFor="field-whatsapp" className="mb-2 block text-sm font-medium text-primary">
+        <label htmlFor="field-whatsapp" className="mb-2 block text-sm font-medium text-ink">
           WhatsApp com DDD
         </label>
         <input
@@ -206,7 +206,7 @@ export default function RegistrationForm() {
           inputMode="numeric"
           autoComplete="tel-national"
           placeholder="(11) 91234-5678"
-          className="input"
+          className="diag-input"
           value={values.whatsapp}
           onChange={(e: ChangeEvent<HTMLInputElement>) => update("whatsapp", maskWhatsapp(e.target.value))}
           onBlur={() => touch("whatsapp")}
@@ -217,12 +217,12 @@ export default function RegistrationForm() {
       </div>
 
       <div>
-        <label htmlFor="field-consent" className="flex cursor-pointer items-start gap-3 text-sm text-secondary">
+        <label htmlFor="field-consent" className="flex cursor-pointer items-start gap-3 text-sm text-muted">
           <input
             id="field-consent"
             name="consent"
             type="checkbox"
-            className="mt-1 h-5 w-5 shrink-0 accent-accent"
+            className="mt-1 h-5 w-5 shrink-0 accent-action"
             checked={values.consent}
             onChange={(e: ChangeEvent<HTMLInputElement>) => {
               update("consent", e.target.checked);
@@ -245,7 +245,7 @@ export default function RegistrationForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="btn btn-accent w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-60"
+        className="btn btn-action w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-60"
       >
         {submitting ? "Enviando…" : "COMEÇAR O QUESTIONÁRIO"}
       </button>

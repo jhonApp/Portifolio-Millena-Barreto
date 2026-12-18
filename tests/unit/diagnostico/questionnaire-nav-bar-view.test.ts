@@ -29,7 +29,7 @@ describe("the questionnaire navigation bar", () => {
     const html = render(true);
     expect(html).toContain("bg-white");
     expect(html).toContain("border-t");
-    expect(html).toContain("border-neutral-200");
+    expect(html).toContain("border-blush");
   });
 
   it("limits the buttons to the 640 px content width", () => {

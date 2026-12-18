@@ -55,7 +55,7 @@ describe("the duel step", () => {
     const html = render({ first: ID_B, second: null });
     expect(html.match(/✓/g)).toHaveLength(1);
     expect(html.match(/checked=""/g)).toHaveLength(1);
-    expect(html).toContain("border-2 border-accent");
+    expect(html).toContain("border-2 border-action");
     // The checked input is the second look.
     const inputs = html.match(/<input[^>]*>/g) ?? [];
     const checked = inputs.filter((input) => input.includes('checked=""'));

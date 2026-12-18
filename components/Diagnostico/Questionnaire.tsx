@@ -257,23 +257,23 @@ export default function Questionnaire({
 
   // The card is marked by a border and by text ("1ª escolha"), never by color alone.
   const cardClass = (isSelected: boolean) =>
-    `${NAV_BAR_SCROLL_MARGIN_CLASS} flex min-h-[56px] cursor-pointer items-center rounded-lg border px-4 py-3 text-base leading-snug transition-colors focus-within:ring-2 focus-within:ring-accent ${
-      isSelected ? "border-2 border-accent bg-accent/10 text-primary" : "border-neutral-300 text-secondary hover:border-accent"
+    `${NAV_BAR_SCROLL_MARGIN_CLASS} flex min-h-[56px] cursor-pointer items-center rounded-lg border px-4 py-3 text-base leading-snug transition-colors focus-within:ring-2 focus-within:ring-action ${
+      isSelected ? "border-2 border-action bg-blush text-ink" : "border-blush text-muted hover:border-action"
     }`;
 
   return (
     <section className={`mx-auto max-w-[640px] pt-4 xl:pt-10 ${navBar ? NAV_BAR_CLEARANCE_CLASS : "pb-4 xl:pb-10"}`}>
       {notice ? (
-        <p role="status" className="mb-6 rounded-lg bg-accent/10 p-3 text-sm text-primary">
+        <p role="status" className="mb-6 rounded-lg bg-blush p-3 text-sm text-ink">
           {notice}
         </p>
       ) : null}
       {openChapter ? null : (
         <>
-        <h1 className="font-primary text-[36px] leading-none text-primary xl:text-[56px]">
+        <h1 className="font-primary text-[36px] leading-none text-ink xl:text-[56px]">
           Vamos descobrir o seu estilo?
         </h1>
-        <p className="mt-3 text-sm text-secondary">
+        <p className="mt-3 text-sm text-muted">
           Responda com sinceridade. Escolha a alternativa que mais representa você, não aquela que você
           acredita que deveria escolher.
         </p>
@@ -305,7 +305,7 @@ export default function Questionnaire({
           id={`question-${question.id}`}
           ref={headingRef}
           tabIndex={-1}
-          className={`${NAV_BAR_SCROLL_MARGIN_CLASS} text-[22px] font-semibold leading-snug text-primary outline-none`}
+          className={`${NAV_BAR_SCROLL_MARGIN_CLASS} text-[22px] font-semibold leading-snug text-ink outline-none`}
         >
           {question.text}
         </h2>
@@ -328,7 +328,7 @@ export default function Questionnaire({
                   />
                   <span className="flex-1">{alternative.text}</span>
                   {rank > 0 ? (
-                    <span className="ml-3 shrink-0 text-xs font-semibold uppercase tracking-wider text-accent">
+                    <span className="ml-3 shrink-0 text-xs font-semibold uppercase tracking-wider text-action">
                       {rank === 1 ? LABEL_FIRST : LABEL_SECOND}
                     </span>
                   ) : null}
@@ -357,7 +357,7 @@ export default function Questionnaire({
           </div>
         )}
         {multiple ? (
-          <p id={`hint-${question.id}`} className="mt-3 text-sm text-secondary">
+          <p id={`hint-${question.id}`} className="mt-3 text-sm text-muted">
             {HINT_SECOND_CHOICE}
           </p>
         ) : null}
@@ -367,7 +367,7 @@ export default function Questionnaire({
       <div className="mt-4 min-h-[48px]" aria-live="polite">
         {feedbackOn && questionStatus === "saving" ? <span className="sr-only">{LABEL_SAVING}</span> : null}
         {questionStatus === "retrying" ? (
-          <p role="status" className="text-sm text-secondary">
+          <p role="status" className="text-sm text-muted">
             {MESSAGE_RETRYING}
           </p>
         ) : null}
@@ -407,7 +407,7 @@ export default function Questionnaire({
               type="button"
               onClick={forward}
               disabled={forwardDisabled}
-              className="btn btn-accent text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
+              className="btn btn-action text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
             >
               {isLast ? "Concluir" : "Próxima"}
             </button>

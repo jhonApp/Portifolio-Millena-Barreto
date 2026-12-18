@@ -12,7 +12,7 @@ const SEGMENT_LABEL = { answered: "respondido", current: "atual", pending: "pend
 
 /**
  * One piece of the look, drawn as an inline icon (no image file): a top, a bottom and an accessory.
- * A finished chapter draws its piece filled in the accent color; before that it is an outline.
+ * A finished chapter draws its piece filled in the action color; before that it is an outline.
  */
 function LookPiece({ piece, complete }: { piece: Chapter["piece"]; complete: boolean }) {
   const common = {
@@ -23,7 +23,7 @@ function LookPiece({ piece, complete }: { piece: Chapter["piece"]; complete: boo
     focusable: false,
     "data-piece": piece,
     "data-complete": complete ? "true" : "false",
-    className: complete ? "text-accent" : "text-neutral-400",
+    className: complete ? "text-action" : "text-muted",
     fill: complete ? "currentColor" : "none",
     stroke: "currentColor",
     strokeWidth: 1.6,
@@ -74,12 +74,12 @@ export default function LookProgress({
 
   return (
     <div>
-      <p className="mb-2 flex flex-wrap items-baseline gap-x-3 text-sm font-medium text-primary">
+      <p className="mb-2 flex flex-wrap items-baseline gap-x-3 text-sm font-medium text-ink">
         <span>
           Pergunta {currentIndex + 1} de {total}
         </span>
         {chaptered && current?.chapter ? (
-          <span className="text-secondary">Capítulo {current.chapter} de {CHAPTERS.length}</span>
+          <span className="text-muted">Capítulo {current.chapter} de {CHAPTERS.length}</span>
         ) : null}
       </p>
       <div
@@ -90,9 +90,9 @@ export default function LookProgress({
         aria-valuenow={currentIndex + 1}
       >
         {chaptered ? null : (
-          <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-200">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-soft">
             <div
-              className="h-full rounded-full bg-accent transition-[width]"
+              className="h-full rounded-full bg-action transition-[width]"
               style={{ width: `${progressPercent(currentIndex, total)}%`, transitionDuration: `${transitionMs}ms` }}
             />
           </div>
@@ -130,7 +130,7 @@ function Groups({
           >
             <div className="mb-1 flex items-center gap-1">
               <LookPiece piece={chapter.piece} complete={complete} />
-              <span className="text-xs leading-tight text-secondary">{chapter.name}</span>
+              <span className="text-xs leading-tight text-muted">{chapter.name}</span>
             </div>
             <ul role="list" className="flex gap-1">
               {own.map((segment) => (
@@ -141,8 +141,8 @@ function Groups({
                   data-filled={segment.filled ? "true" : "false"}
                   data-current={segment.current ? "true" : "false"}
                   className={`h-2 flex-1 rounded-full ${
-                    segment.filled ? (complete ? "bg-accent" : "bg-accent/60") : "bg-neutral-200"
-                  } ${segment.current ? "ring-2 ring-primary ring-offset-1" : ""}`}
+                    segment.filled ? (complete ? "bg-action" : "bg-decoration") : "bg-soft"
+                  } ${segment.current ? "ring-2 ring-plum ring-offset-1" : ""}`}
                 />
               ))}
             </ul>

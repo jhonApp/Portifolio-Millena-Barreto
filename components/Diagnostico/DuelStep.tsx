@@ -59,8 +59,8 @@ export default function DuelStep({
         return (
           <label
             key={alternative.id}
-            className={`relative mx-auto flex min-h-[56px] w-full max-w-[280px] cursor-pointer flex-col overflow-hidden rounded-lg border bg-white transition-colors focus-within:ring-2 focus-within:ring-accent min-[480px]:max-w-none ${
-              isSelected ? "border-2 border-accent" : "border-neutral-300 hover:border-accent"
+            className={`relative mx-auto flex min-h-[56px] w-full max-w-[280px] cursor-pointer flex-col overflow-hidden rounded-lg border bg-white transition-colors focus-within:ring-2 focus-within:ring-action min-[480px]:max-w-none ${
+              isSelected ? "border-2 border-action" : "border-blush hover:border-action"
             }`}
           >
             <input
@@ -90,17 +90,17 @@ export default function DuelStep({
               <div
                 data-testid="look-placeholder"
                 aria-hidden="true"
-                className="flex w-full items-center justify-center bg-neutral-200 text-sm text-secondary"
+                className="flex w-full items-center justify-center bg-soft text-sm text-muted"
                 style={{ aspectRatio: image ? `${image.width} / ${image.height}` : "3 / 4" }}
               >
                 {caption}
               </div>
             )}
-            <span className="px-4 py-3 text-center text-base font-medium text-primary">{caption}</span>
+            <span className="px-4 py-3 text-center text-base font-medium text-ink">{caption}</span>
             {isSelected ? (
               <span
                 aria-hidden="true"
-                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-lg font-bold text-white"
+                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-action text-lg font-bold text-white"
               >
                 ✓
               </span>
