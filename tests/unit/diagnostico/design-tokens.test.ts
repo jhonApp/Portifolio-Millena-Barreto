@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { COLORS, GRADIENT } from "@/lib/diagnostico/palette";
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -25,6 +26,19 @@ describe("design reuse", () => {
     expect(tailwind.theme.extend.colors.primary).toBe("#10151f");
     expect(tailwind.theme.extend.colors.secondary).toBe("#475467");
     expect(tailwind.theme.extend.colors.accent.DEFAULT).toBe("#937dad");
+  });
+
+  it("theme exposes every role with the value of palette.js", () => {
+    const colors = tailwind.theme.extend.colors;
+    expect(colors.action.DEFAULT).toBe(COLORS.action);
+    expect(colors.action.hover).toBe(COLORS.actionHover);
+    for (const role of ["decoration", "ink", "muted", "plum", "soft", "blush"] as const) {
+      expect(colors[role], role).toBe(COLORS[role]);
+    }
+  });
+
+  it("theme exposes the plum-gradient token", () => {
+    expect(tailwind.theme.extend.backgroundImage["plum-gradient"]).toBe(GRADIENT.css);
   });
 
   it("font families are the existing primary and secondary variables", () => {

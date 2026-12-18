@@ -1,3 +1,5 @@
+const { COLORS, GRADIENT } = require("./lib/diagnostico/palette");
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
@@ -29,6 +31,17 @@ module.exports = {
           DEFAULT: "#937dad",
           hover: "#937dad",
         },
+        // Diagnosis palette (single source: lib/diagnostico/palette.js). The three tokens above belong to the site.
+        action: { DEFAULT: COLORS.action, hover: COLORS.actionHover },
+        decoration: COLORS.decoration,
+        ink: COLORS.ink,
+        muted: COLORS.muted,
+        plum: COLORS.plum,
+        soft: COLORS.soft,
+        blush: COLORS.blush,
+      },
+      backgroundImage: {
+        "plum-gradient": GRADIENT.css,
       },
       boxShadow: {
         custom: "0px 14px 54px rgba(0,0,0,0.1)",
