@@ -13,7 +13,7 @@ describe("the hand-off screens", () => {
   it("CheckoutLink renders a link to the checkout with the original look", () => {
     const html = renderToStaticMarkup(createElement(CheckoutLink));
     expect(html).toMatch(/<a [^>]*href="\/diagnostico-estilo\/checkout"/);
-    expect(html).toContain("btn btn-accent mt-8 w-full text-center text-sm font-semibold uppercase tracking-wider");
+    expect(html).toContain("btn btn-action mt-8 w-full text-center text-sm font-semibold uppercase tracking-wider");
     expect(html).toContain("RECEBER MEU DIAGNÓSTICO");
     expect(html).not.toContain("Preparando");
     expect(html).not.toContain("loading-line");

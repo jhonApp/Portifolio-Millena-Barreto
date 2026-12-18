@@ -21,8 +21,8 @@ export default async function DeletionConfirmPage({ params }: { params: { token:
   if (!usable) {
     return (
       <section className="mx-auto max-w-[560px] py-8 text-center">
-        <h1 className="font-primary text-[34px] leading-none text-primary xl:text-[48px]">{DELETION_EXPIRED_NOTICE}</h1>
-        <Link href={DELETION_PATH} className="btn btn-accent mt-8 w-full text-sm font-semibold uppercase tracking-wider">
+        <h1 className="font-primary text-[34px] leading-none text-ink xl:text-[48px]">{DELETION_EXPIRED_NOTICE}</h1>
+        <Link href={DELETION_PATH} className="btn btn-action mt-8 w-full text-sm font-semibold uppercase tracking-wider">
           Fazer novo pedido
         </Link>
       </section>
@@ -31,10 +31,10 @@ export default async function DeletionConfirmPage({ params }: { params: { token:
 
   return (
     <section className="mx-auto max-w-[560px] py-4 xl:py-12">
-      <h1 className="font-primary text-[40px] leading-none text-primary xl:text-[56px]">
+      <h1 className="font-primary text-[40px] leading-none text-ink xl:text-[56px]">
         Confirmar exclusão dos meus dados
       </h1>
-      <p className="mt-4 text-sm leading-relaxed text-secondary">
+      <p className="mt-4 text-sm leading-relaxed text-muted">
         Vamos apagar o seu cadastro, as suas respostas, o seu diagnóstico, o arquivo PDF e os links de acesso. Fica
         guardado apenas o registro do pagamento (número do pedido, valor e data), sem ligação com você, como a lei exige
         para fins fiscais. Esta ação não pode ser desfeita.

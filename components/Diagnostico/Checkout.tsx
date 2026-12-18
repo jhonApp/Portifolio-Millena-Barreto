@@ -250,7 +250,7 @@ export default function Checkout() {
 
   if (view.kind === "loading") {
     return (
-      <p role="status" className="py-8 text-center text-secondary">
+      <p role="status" className="py-8 text-center text-muted">
         Gerando seu Pix…
       </p>
     );
@@ -277,13 +277,13 @@ export default function Checkout() {
   if (view.kind === "expired") {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-primary outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">
           Seu Pix expirou
         </h2>
-        <p className="text-sm text-secondary">
+        <p className="text-sm text-muted">
           Sem problema: suas respostas continuam salvas. Gere um novo Pix para pagar.
         </p>
-        <button type="button" onClick={() => void request(RENEW_URL)} className="btn btn-accent w-full text-sm font-semibold uppercase tracking-wider">
+        <button type="button" onClick={() => void request(RENEW_URL)} className="btn btn-action w-full text-sm font-semibold uppercase tracking-wider">
           Gerar novo Pix
         </button>
       </div>
@@ -293,7 +293,7 @@ export default function Checkout() {
   if (view.kind === "confirmed" || view.kind === "preparing") {
     return (
       <div className="text-center" role="status">
-        <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-primary outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">
           {view.kind === "confirmed" ? TITLE_CONFIRMED : TITLE_PREPARING}
         </h2>
       </div>
@@ -303,7 +303,7 @@ export default function Checkout() {
   const { pix } = view;
   return (
     <div className="flex flex-col items-center gap-4">
-      <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-primary outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold text-ink outline-none">
         Pague com Pix
       </h2>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -312,31 +312,31 @@ export default function Checkout() {
         alt="QR Code do Pix"
         width={220}
         height={220}
-        className="h-[220px] w-[220px] rounded-lg border border-neutral-300 bg-white object-contain"
+        className="h-[220px] w-[220px] rounded-lg border border-blush bg-white object-contain"
       />
       <button
         type="button"
         onClick={() => void copyCode(pix.pixCode)}
-        className="btn btn-accent w-full text-sm font-semibold uppercase tracking-wider"
+        className="btn btn-action w-full text-sm font-semibold uppercase tracking-wider"
       >
         Copiar código Pix
       </button>
-      <p role="status" className="min-h-[20px] text-sm text-primary">
+      <p role="status" className="min-h-[20px] text-sm text-ink">
         {copied ? COPY_CONFIRMATION : ""}
       </p>
-      <label className="w-full text-xs text-secondary">
+      <label className="w-full text-xs text-muted">
         <span className="sr-only">Código Pix copia e cola</span>
-        <textarea ref={codeRef} readOnly rows={3} value={pix.pixCode} className="input w-full resize-none break-all text-xs" />
+        <textarea ref={codeRef} readOnly rows={3} value={pix.pixCode} className="diag-input w-full resize-none break-all text-xs" />
       </label>
 
-      <p className="text-sm font-medium text-primary">
+      <p className="text-sm font-medium text-ink">
         Seu Pix expira em <span>{formatCountdown(left)}</span>
       </p>
       <span className="sr-only" aria-live="polite">
         {`Seu Pix expira em ${Math.max(1, Math.ceil(left / 60))} minutos`}
       </span>
 
-      <ol className="w-full list-decimal space-y-1 pl-5 text-sm text-secondary">
+      <ol className="w-full list-decimal space-y-1 pl-5 text-sm text-muted">
         {STEPS.map((step) => (
           <li key={step}>{step}</li>
         ))}
@@ -346,13 +346,13 @@ export default function Checkout() {
         type="button"
         onClick={() => void checkPayment(true)}
         disabled={checking}
-        className="btn w-full border border-neutral-300 text-sm font-semibold uppercase tracking-wider text-primary disabled:opacity-50"
+        className="btn w-full border border-blush text-sm font-semibold uppercase tracking-wider text-ink disabled:opacity-50"
       >
         {checking ? "Verificando…" : "Já paguei"}
       </button>
       <div className="min-h-[20px] w-full text-center text-sm" aria-live="polite">
         {notice === "notPaid" ? (
-          <p role="status" className="text-secondary">
+          <p role="status" className="text-muted">
             {MESSAGE_NOT_PAID}
           </p>
         ) : null}

@@ -37,10 +37,10 @@ export default async function QuestionnairePage({
     console.error("questionnaire page: no questionnaire version is published");
     return (
       <section className="mx-auto max-w-[640px] py-4 xl:py-10">
-        <h1 className="font-primary text-[36px] leading-none text-primary xl:text-[56px]">
+        <h1 className="font-primary text-[36px] leading-none text-ink xl:text-[56px]">
           Vamos descobrir o seu estilo?
         </h1>
-        <p role="status" className="mt-6 text-base text-secondary">
+        <p role="status" className="mt-6 text-base text-muted">
           {QUESTIONNAIRE_UNAVAILABLE_NOTICE}
         </p>
       </section>

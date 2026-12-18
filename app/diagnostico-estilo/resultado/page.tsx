@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function RequestNewLinkPage() {
   return (
     <section className="mx-auto max-w-[560px] py-4 xl:py-12">
-      <h1 className="font-primary text-[40px] leading-none text-primary xl:text-[64px]">Pedir novo link</h1>
-      <p className="mt-4 text-sm text-secondary">
+      <h1 className="font-primary text-[40px] leading-none text-ink xl:text-[64px]">Pedir novo link</h1>
+      <p className="mt-4 text-sm text-muted">
         Informe o e-mail que você usou na compra. Se houver um diagnóstico para ele, enviaremos um novo link.
       </p>
       <div className="mt-8">

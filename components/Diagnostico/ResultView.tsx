@@ -68,7 +68,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
       transition={{ duration: reduceMotion ? 0 : 0.4, ease: "easeOut" }}
       className="mx-auto max-w-[640px] pb-32 xl:pb-12"
     >
-      <h1 className="text-center font-primary text-[34px] leading-none text-primary xl:text-[52px]">
+      <h1 className="text-center font-primary text-[34px] leading-none text-ink xl:text-[52px]">
         SEU DIAGNÓSTICO DE ESTILO
       </h1>
 
@@ -81,32 +81,32 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
             alt={`Look de referência do estilo ${predominantName}, o seu estilo predominante`}
             priority
             sizes="(min-width: 1280px) 260px, 240px"
-            className="h-auto w-[240px] max-w-full rounded-lg bg-neutral-200 xl:w-[260px] xl:shrink-0"
+            className="h-auto w-[240px] max-w-full rounded-lg bg-soft xl:w-[260px] xl:shrink-0"
           />
         ) : (
           <div
             aria-hidden="true"
-            className="flex h-[200px] w-full items-center justify-center rounded-lg bg-accent px-4 text-center font-primary text-[44px] leading-none tracking-wide text-white xl:h-[260px] xl:w-[260px] xl:shrink-0 xl:text-[48px]"
+            className="flex h-[200px] w-full items-center justify-center rounded-lg bg-action px-4 text-center font-primary text-[44px] leading-none tracking-wide text-white xl:h-[260px] xl:w-[260px] xl:shrink-0 xl:text-[48px]"
           >
             {predominantName}
           </div>
         )}
 
         <div className="min-w-0 text-center xl:text-left">
-          <p className="text-xs font-semibold uppercase tracking-[3px] text-accent">Seu estilo predominante</p>
-          <p className="mt-1 break-words font-primary text-[44px] leading-none text-primary xl:text-[60px]">
+          <p className="text-xs font-semibold uppercase tracking-[3px] text-action">Seu estilo predominante</p>
+          <p className="mt-1 break-words font-primary text-[44px] leading-none text-ink xl:text-[60px]">
             {predominantName}
           </p>
-          <p className="mt-1 text-sm text-secondary">{content.predominant.percent}% das suas escolhas</p>
-          <p className="mt-4 text-base text-primary">
+          <p className="mt-1 text-sm text-muted">{content.predominant.percent}% das suas escolhas</p>
+          <p className="mt-4 text-base text-ink">
             Seu segundo estilo: <strong>{secondaryName}</strong>
           </p>
         </div>
       </div>
 
       <section className="mt-10">
-        <h2 className="font-primary text-[28px] text-primary">{result.title}</h2>
-        <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[0]}</p>
+        <h2 className="font-primary text-[28px] text-ink">{result.title}</h2>
+        <p className="mt-3 text-base leading-relaxed text-muted">{result.paragraphs[0]}</p>
         <ResultGalleryRow place="predominant-looks" photos={gallery["predominant-looks"]} styleName={predominantName} />
         <div className="mt-3 flex items-start gap-4">
           {images.secondary && !hasSecondaryLooks ? (
@@ -117,10 +117,10 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
               alt={`Look de referência do estilo ${secondaryName}, o seu segundo estilo`}
               loading="lazy"
               sizes="(min-width: 1280px) 128px, 96px"
-              className="h-auto w-24 shrink-0 rounded-md bg-neutral-200 xl:w-32"
+              className="h-auto w-24 shrink-0 rounded-md bg-soft xl:w-32"
             />
           ) : null}
-          <p className="min-w-0 text-base leading-relaxed text-secondary">{result.paragraphs[1]}</p>
+          <p className="min-w-0 text-base leading-relaxed text-muted">{result.paragraphs[1]}</p>
         </div>
         <ResultGalleryRow
           place="secondary-looks"
@@ -128,7 +128,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
           styleName={secondaryName}
           perRow={2}
         />
-        <p className="mt-3 text-base leading-relaxed text-secondary">{result.paragraphs[2]}</p>
+        <p className="mt-3 text-base leading-relaxed text-muted">{result.paragraphs[2]}</p>
         <ResultGalleryRow
           place="secondary-accessories"
           photos={gallery["secondary-accessories"]}
@@ -137,12 +137,12 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
       </section>
 
       <section className="mt-10">
-        <h2 className="font-primary text-[28px] text-primary">{pieces.title}</h2>
-        <p className="mt-3 text-base leading-relaxed text-secondary">{pieces.intro}</p>
+        <h2 className="font-primary text-[28px] text-ink">{pieces.title}</h2>
+        <p className="mt-3 text-base leading-relaxed text-muted">{pieces.intro}</p>
         <ul className="mt-3 space-y-2">
           {pieces.items.map((item) => (
-            <li key={item} className="flex gap-2 text-base text-primary">
-              <span aria-hidden="true" className="text-accent">
+            <li key={item} className="flex gap-2 text-base text-ink">
+              <span aria-hidden="true" className="text-decoration">
                 •
               </span>
               {item}
@@ -162,18 +162,18 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
             alt={`Peças de referência do estilo ${predominantName}`}
             loading="lazy"
             sizes="(min-width: 700px) 320px, 100vw"
-            className="mx-auto mt-5 h-auto w-full max-w-[320px] rounded-lg bg-neutral-200"
+            className="mx-auto mt-5 h-auto w-full max-w-[320px] rounded-lg bg-soft"
           />
         ) : null}
       </section>
 
       <section className="mt-10">
-        <h2 className="font-primary text-[28px] text-primary">{accessories.title}</h2>
-        <p className="mt-3 text-base leading-relaxed text-secondary">{accessories.intro}</p>
+        <h2 className="font-primary text-[28px] text-ink">{accessories.title}</h2>
+        <p className="mt-3 text-base leading-relaxed text-muted">{accessories.intro}</p>
         <ul className="mt-3 space-y-2">
           {accessories.items.map((item) => (
-            <li key={item} className="flex gap-2 text-base text-primary">
-              <span aria-hidden="true" className="text-accent">
+            <li key={item} className="flex gap-2 text-base text-ink">
+              <span aria-hidden="true" className="text-decoration">
                 •
               </span>
               {item}
@@ -193,23 +193,23 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
             alt={`Acessórios de referência do estilo ${predominantName}`}
             loading="lazy"
             sizes="(min-width: 700px) 320px, 100vw"
-            className="mx-auto mt-5 h-auto w-full max-w-[320px] rounded-lg bg-neutral-200"
+            className="mx-auto mt-5 h-auto w-full max-w-[320px] rounded-lg bg-soft"
           />
         ) : null}
       </section>
 
       <section className="mt-10">
-        <h2 className="font-primary text-[28px] text-primary">{guidance.title}</h2>
-        <p className="mt-3 text-base leading-relaxed text-secondary">{guidance.paragraphs[0]}</p>
+        <h2 className="font-primary text-[28px] text-ink">{guidance.title}</h2>
+        <p className="mt-3 text-base leading-relaxed text-muted">{guidance.paragraphs[0]}</p>
       </section>
 
       <ResultInspiration photos={gallery["inspiration-looks"]} />
 
-      <p className="mt-10 text-center text-sm text-secondary">
+      <p className="mt-10 text-center text-sm text-muted">
         Enviamos o seu diagnóstico por e-mail. Confira a caixa de entrada, o spam ou o lixo eletrônico.
       </p>
 
-      <section aria-labelledby="consultancy-cta" className="mt-10 rounded-2xl bg-primary p-6 text-white xl:p-8">
+      <section aria-labelledby="consultancy-cta" className="mt-10 rounded-2xl bg-plum-gradient p-6 text-white xl:p-8">
         <h2 id="consultancy-cta" className="font-primary text-[32px] leading-tight xl:text-[40px]">
           {CONSULTANCY_CTA.title}
         </h2>
@@ -217,7 +217,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
         <ul className="mt-4 space-y-2 text-base">
           {CONSULTANCY_CTA.benefits.map((benefit) => (
             <li key={benefit} className="flex gap-3">
-              <span aria-hidden className="text-accent">
+              <span aria-hidden className="text-blush">
                 •
               </span>
               <span>{benefit}</span>
@@ -229,7 +229,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
             href={CONSULTANCY_CTA.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-accent w-full text-center text-sm font-semibold uppercase tracking-wider"
+            className="btn btn-action w-full text-center text-sm font-semibold uppercase tracking-wider"
           >
             {CONSULTANCY_CTA.whatsappLabel}
           </a>
@@ -237,7 +237,7 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
             href={CONSULTANCY_CTA.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full rounded-lg border border-white/60 px-6 py-3 text-center text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:border-accent hover:text-accent"
+            className="w-full rounded-lg border border-white/60 px-6 py-3 text-center text-sm font-semibold uppercase tracking-wider text-white transition-colors hover:border-blush hover:text-blush"
           >
             {CONSULTANCY_CTA.instagramLabel}
           </a>
@@ -248,14 +248,14 @@ export default function ResultView({ token, content, hasPdf, images, gallery = E
 
       {/* Always visible: a fixed bar on small screens. It sits outside the animated article, because a
           transformed ancestor would turn "fixed" into "relative to the article". */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-neutral-200 bg-white p-4 xl:static xl:mt-6 xl:border-0 xl:p-0">
+      <div className="fixed inset-x-0 bottom-0 border-t border-blush bg-white p-4 xl:static xl:mt-6 xl:border-0 xl:p-0">
         <div className="mx-auto max-w-[640px]">
           {hasPdf ? (
             <button
               type="button"
               onClick={() => void download()}
               disabled={downloading}
-              className="btn btn-accent w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
+              className="btn btn-action w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
             >
               {downloading ? "Preparando PDF…" : "Baixar meu diagnóstico em PDF"}
             </button>

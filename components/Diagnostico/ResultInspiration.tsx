@@ -31,12 +31,12 @@ export default function ResultInspiration({ photos }: Props) {
 
   return (
     <section className="mt-10">
-      <h2 className="font-primary text-[28px] text-primary">Para se inspirar também</h2>
+      <h2 className="font-primary text-[28px] text-ink">Para se inspirar também</h2>
       {groups.map((group) => {
         const name = STYLE_LABELS[group.style];
         return (
           <div key={group.style} className="mt-5">
-            <p className="text-center text-xs font-semibold uppercase tracking-[3px] text-accent">{name}</p>
+            <p className="text-center text-xs font-semibold uppercase tracking-[3px] text-action">{name}</p>
             <GalleryRows
               photos={group.photos}
               perRow={2}

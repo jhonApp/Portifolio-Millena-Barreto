@@ -27,7 +27,7 @@ export default function CheckoutLink({ reduceMotion }: { reduceMotion?: boolean 
         event.preventDefault();
         handoff.go();
       }}
-      className="btn btn-accent mt-8 w-full text-center text-sm font-semibold uppercase tracking-wider"
+      className="btn btn-action mt-8 w-full text-center text-sm font-semibold uppercase tracking-wider"
     >
       RECEBER MEU DIAGNÓSTICO
     </a>

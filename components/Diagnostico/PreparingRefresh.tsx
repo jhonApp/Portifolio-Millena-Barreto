@@ -15,10 +15,10 @@ export default function PreparingRefresh() {
 
   return (
     <div role="status" className="py-8 text-center">
-      <h1 className="font-primary text-[34px] leading-none text-primary xl:text-[48px]">
+      <h1 className="font-primary text-[34px] leading-none text-ink xl:text-[48px]">
         Estamos preparando seu diagnóstico…
       </h1>
-      <p className="mt-4 text-sm text-secondary">Isso leva só alguns instantes. Esta página se atualiza sozinha.</p>
+      <p className="mt-4 text-sm text-muted">Isso leva só alguns instantes. Esta página se atualiza sozinha.</p>
     </div>
   );
 }

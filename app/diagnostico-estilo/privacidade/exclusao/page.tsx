@@ -12,17 +12,17 @@ export const metadata: Metadata = {
 export default function DeletionRequestPage() {
   return (
     <section className="mx-auto max-w-[560px] py-4 xl:py-12">
-      <h1 className="font-primary text-[40px] leading-none text-primary xl:text-[64px]">Excluir meus dados</h1>
-      <p className="mt-4 text-sm text-secondary">
+      <h1 className="font-primary text-[40px] leading-none text-ink xl:text-[64px]">Excluir meus dados</h1>
+      <p className="mt-4 text-sm text-muted">
         Informe o e-mail que você usou na compra. Se existirem dados para ele, enviaremos um link para você confirmar a
         exclusão.
       </p>
       <div className="mt-8">
         <DeletionRequestForm />
       </div>
-      <p className="mt-8 text-sm text-secondary">
+      <p className="mt-8 text-sm text-muted">
         Veja o que guardamos e por quanto tempo na{" "}
-        <Link href={PRIVACY_PATH} className="text-accent underline underline-offset-4">
+        <Link href={PRIVACY_PATH} className="text-action underline underline-offset-4">
           Política de Privacidade
         </Link>
         .

@@ -35,7 +35,7 @@ export default function DeletionRequestForm() {
 
   if (done) {
     return (
-      <p role="status" className="rounded-lg bg-accent/10 p-4 text-base text-primary">
+      <p role="status" className="rounded-lg bg-blush p-4 text-base text-ink">
         {DELETION_NEUTRAL_MESSAGE}
       </p>
     );
@@ -43,7 +43,7 @@ export default function DeletionRequestForm() {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <label htmlFor="deletion-email" className="text-sm font-medium text-primary">
+      <label htmlFor="deletion-email" className="text-sm font-medium text-ink">
         E-mail usado na compra
       </label>
       <input
@@ -53,7 +53,7 @@ export default function DeletionRequestForm() {
         inputMode="email"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        className="input"
+        className="diag-input"
         aria-invalid={error === INVALID_EMAIL}
       />
       <div aria-live="polite" className="min-h-[20px] text-sm text-red-600">
@@ -62,7 +62,7 @@ export default function DeletionRequestForm() {
       <button
         type="submit"
         disabled={sending}
-        className="btn btn-accent w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
+        className="btn btn-action w-full text-sm font-semibold uppercase tracking-wider disabled:opacity-50"
       >
         {sending ? "Enviando…" : "Enviar link de confirmação"}
       </button>
