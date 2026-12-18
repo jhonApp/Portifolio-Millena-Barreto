@@ -7,7 +7,7 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 1219eb1 |
-| RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | implemented | 2026-12-18 @ 359042b |
+| RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | success | 2026-12-18 @ fe36fa9 |
 | RF-03 | Palette in the PDF | 2 | RF-01 | yes | 2/2 | 7/7 | n/a | success | 2026-12-18 @ 4a5c16a |
 | RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 4ded470 |
 
@@ -23,7 +23,7 @@ Run 2026-12-18 at 1219eb1 (verify-feature, cycle 2):
 - ✓ 6 CLAUDE.md rule and row (design-tokens.test.ts)
 
 ### RF-02. Palette on the Web Screens
-Run 2026-12-18 at 359042b (implement-feature):
+Run 2026-12-18 at fe36fa9 (verify-feature, cycle 1):
 - ✓ 1 Buttons use btn btn-action (palette-web.test.ts, handoff-view.test.ts; browser: action background, white text, hover action-hover)
 - ✓ 2 Roles only, no old class or hex (palette-web.test.ts, duel-step-view.test.ts, questionnaire-nav-bar-view.test.ts)
 - ✓ 3 Fields use diag-input (palette-web.test.ts; browser: focus border action)
