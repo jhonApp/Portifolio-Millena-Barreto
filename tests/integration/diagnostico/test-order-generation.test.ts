@@ -3,12 +3,13 @@ import { generateDiagnosis } from "@/lib/diagnostico/generation";
 import { downloadDiagnosisPdf, diagnosisPdfPath, DIAGNOSIS_BUCKET } from "@/lib/diagnostico/diagnosis-storage";
 import { createTestOrder } from "@/lib/diagnostico/test-order";
 import { adminClient, createApprovedOrder, createTestAttemptWithAnswers, readPdf } from "./helpers";
+import { RENDER_TEST_TIMEOUT_MS } from "../../setup/timeouts";
 
 // RF-02 (tester access), criterion 3: a test order goes through the real generation and gets the
 // same kind of diagnosis as a real order with the same answers. The diagnosis picks some texts from
 // a seed of the attempt, so two attempts agree on the scores and the structure, not on every word.
 
-vi.setConfig({ testTimeout: 120000 });
+vi.setConfig({ testTimeout: RENDER_TEST_TIMEOUT_MS });
 
 const db = adminClient();
 const customerIds: string[] = [];

@@ -10,6 +10,7 @@ import { PdfRenderError, renderDiagnosisPdf } from "@/lib/diagnostico/render-dia
 import type { DiagnosisContent } from "@/lib/diagnostico/schemas/diagnosis-content";
 import type { ScoringResult } from "@/lib/diagnostico/scoring";
 import { adminClient, readPdf, type ReadPdf } from "./helpers";
+import { RENDER_TEST_TIMEOUT_MS } from "../../setup/timeouts";
 
 const db = adminClient();
 const CUSTOMER = "Maria Souza Lima";
@@ -44,7 +45,7 @@ beforeAll(async () => {
   pdf = await renderDiagnosisPdf(content, { customerName: CUSTOMER, attemptId: ATTEMPT_ID });
   elapsed = Date.now() - started;
   read = await readPdf(pdf);
-}, 60_000);
+}, RENDER_TEST_TIMEOUT_MS);
 
 describe("the diagnosis PDF", () => {
   it("the PDF has the customer name on the cover", () => {

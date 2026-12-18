@@ -5,6 +5,7 @@ import { runDueGenerations, type GenerationDeps } from "@/lib/diagnostico/genera
 import { deliverDiagnosis } from "@/lib/diagnostico/delivery";
 import { generateDiagnosis } from "@/lib/diagnostico/generation";
 import { adminClient, createApprovedOrder, recordingEmailProvider } from "./helpers";
+import { RENDER_TEST_TIMEOUT_MS } from "../../setup/timeouts";
 
 const db = adminClient();
 const customerIds: string[] = [];
@@ -133,7 +134,7 @@ describe("GET /api/diagnostico/jobs/generation", () => {
     const second = await handleGenerationJob(jobRequest(`Bearer ${SECRET}`), deps());
     expect((await second.json()).processed).toBe(2);
     // It creates 7 orders and generates 7 results, which passed the default 30 s once on a slow machine.
-  }, 120000);
+  }, RENDER_TEST_TIMEOUT_MS);
 
   it("overlapping job runs do not double-generate", async () => {
     const orderId = await newOrder();
