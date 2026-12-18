@@ -63,7 +63,11 @@ database of the container `supabase_db_Portifolio-Millena-Barreto` (port 54322).
 - No hard-coded keys, URLs of providers or secrets. Missing settings fail with a message naming the
   setting (`lib/diagnostico/env.ts`).
 - The public question set carries no style and no weight.
-- The site design tokens (Bebas Neue headings, Inter body, existing Tailwind theme) are reused. Do not add fonts or colors.
+- Fonts: Bebas Neue headings and Inter body, no new fonts. Colors: the diagnosis uses only the roles of
+  `lib/diagnostico/palette.js` (the one file with hex; Tailwind names `action`, `decoration`, `ink`, `muted`,
+  `plum`, `soft`, `blush`, `plum-gradient`; classes `btn-action`, `diag-input`, `diag-textarea`). The site tokens
+  `primary`, `secondary` and `accent` stay for the main site and are not used in the diagnosis. The error red is
+  the Tailwind red class, unchanged.
 - Use only the Vitest `vmThreads` pool (see the comments in `vitest.config.mts`).
 
 ### What enforces each rule
@@ -77,7 +81,7 @@ longer happen.
 | No payment simulation in production code paths | `tests/unit/diagnostico/payment-simulation.test.ts` |
 | No hard-coded keys, provider URLs or secrets | `tests/unit/diagnostico/no-hardcoded-secrets.test.ts` |
 | The public question set carries no style, weight or file name | `tests/integration/diagnostico/duel-public-set.test.ts` (integration: not run in CI) |
-| Site design tokens reused, no new fonts or colors | `tests/unit/diagnostico/design-tokens.test.ts` |
+| No new fonts; colors only from `lib/diagnostico/palette.js`, no old site tokens or hex in the diagnosis | `tests/unit/diagnostico/design-tokens.test.ts` (theme, single file, rule text), `palette.test.ts` (contrast), and per surface `palette-web.test.ts`, `palette-pdf.test.ts`, `palette-email.test.ts` (added by RF-02, RF-03 and RF-04) |
 | Only the Vitest `vmThreads` pool | `tests/unit/diagnostico/vitest-pool.test.ts` (the three configs) |
 | No new lint warning (ceiling 6) | `npm run lint` (`--max-warnings 6`), run by CI |
 | Tables have RLS and no policy for `anon` or `authenticated` | `tests/integration/diagnostico/rls.test.ts` (integration: not run in CI) |
