@@ -42,6 +42,20 @@
   .textarea {
     @apply resize-none p-[14px];
   }
+  /* Diagnosis-only classes (palette roles from tailwind.config.js). The classes above belong to the site. */
+  .btn-action {
+    @apply rounded-lg h-12 py-3 px-5 bg-action hover:bg-action-hover text-white;
+  }
+  .diag-input,
+  .diag-textarea {
+    @apply w-full outline-none border border-muted focus:border-action rounded-lg placeholder:text-muted;
+  }
+  .diag-input {
+    @apply h-12 px-[14px];
+  }
+  .diag-textarea {
+    @apply resize-none p-[14px];
+  }
   :root {
 
     --radius: 0.5rem
