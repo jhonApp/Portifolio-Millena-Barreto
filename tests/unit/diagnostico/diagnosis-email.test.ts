@@ -6,6 +6,7 @@ import {
   renderDiagnosisEmail,
   shortResultText,
 } from "@/lib/diagnostico/diagnosis-email";
+import { COLORS } from "@/lib/diagnostico/palette";
 
 const INPUT = {
   firstName: "Maria",
@@ -81,9 +82,14 @@ describe("diagnosis e-mail template", () => {
     expect(renderDiagnosisEmail(INPUT).html).not.toContain("Política de Privacidade");
   });
 
-  it("uses the site colors", () => {
+  it("uses the palette roles", () => {
     const { html } = renderDiagnosisEmail(INPUT);
-    for (const color of ["#10151f", "#937dad", "#ffffff"]) expect(html).toContain(color);
+    expect(html).toContain(`<td style="background:${COLORS.plum};`);
+    expect(html).toContain(`<td style="background:${COLORS.action};border-radius:6px;">`);
+    expect(html).toMatch(new RegExp(`font-weight:bold;color:${COLORS.white};`));
+    expect(html).toContain(`color:${COLORS.muted};`);
+    expect(html).toContain(`color:${COLORS.ink};`);
+    expect(html).toContain(`background:${COLORS.soft};`);
   });
 
   it("shortResultText cuts at a sentence end within the limit", () => {

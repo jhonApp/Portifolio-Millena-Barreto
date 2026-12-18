@@ -1,5 +1,7 @@
 // Pure template of the diagnosis e-mail: no database, no network, no clock.
-// Colors are the site's tokens (primary #10151f, accent #937dad, white).
+// Colors come from the single palette file (roles of COLORS), flat and inline: e-mail clients need no gradient or style sheet.
+
+import { COLORS } from "./palette";
 
 export const EMAIL_SUBJECT = "Seu diagnóstico de estilo chegou!";
 // The subject of a test order (tester access): the only difference from a customer's e-mail.
@@ -47,7 +49,7 @@ export function renderDiagnosisEmail(input: DiagnosisEmailInput): { subject: str
   const result = escapeHtml(shortResultText(input.resultText));
   const link = escapeHtml(input.link);
   const privacyHtml = input.privacyUrl
-    ? `<br><a href="${escapeHtml(input.privacyUrl)}" style="color:#937dad;">Política de Privacidade</a>`
+    ? `<br><a href="${escapeHtml(input.privacyUrl)}" style="color:${COLORS.action};">Política de Privacidade</a>`
     : "";
 
   const html = `<!doctype html>
@@ -57,33 +59,33 @@ export function renderDiagnosisEmail(input: DiagnosisEmailInput): { subject: str
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(EMAIL_SUBJECT)}</title>
 </head>
-<body style="margin:0;padding:0;background:#f4f4f6;font-family:Arial,Helvetica,sans-serif;color:#475467;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f4f6;padding:24px 12px;">
+<body style="margin:0;padding:0;background:${COLORS.soft};font-family:Arial,Helvetica,sans-serif;color:${COLORS.muted};">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${COLORS.soft};padding:24px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
-        <tr><td style="background:#10151f;padding:28px 32px;text-align:center;">
-          <span style="font-size:22px;letter-spacing:6px;color:#ffffff;text-transform:uppercase;">Millena Barreto</span>
+      <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:${COLORS.white};border-radius:8px;overflow:hidden;">
+        <tr><td style="background:${COLORS.plum};padding:28px 32px;text-align:center;">
+          <span style="font-size:22px;letter-spacing:6px;color:${COLORS.white};text-transform:uppercase;">Millena Barreto</span>
         </td></tr>
         <tr><td style="padding:32px;">
-          <p style="margin:0 0 16px;font-size:20px;color:#10151f;"><strong>Olá, ${name}!</strong></p>
+          <p style="margin:0 0 16px;font-size:20px;color:${COLORS.ink};"><strong>Olá, ${name}!</strong></p>
           <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">O seu diagnóstico de estilo ficou pronto.</p>
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;">
-            <tr><td style="padding:16px;border:1px solid #e4e0ea;border-radius:8px;">
-              <p style="margin:0;font-size:12px;letter-spacing:2px;color:#937dad;text-transform:uppercase;">Seu estilo predominante</p>
-              <p style="margin:4px 0 12px;font-size:26px;color:#10151f;"><strong>${predominant}</strong></p>
-              <p style="margin:0;font-size:14px;">Seu segundo estilo: <strong style="color:#10151f;">${secondary}</strong></p>
+            <tr><td style="padding:16px;border:1px solid ${COLORS.blush};border-radius:8px;">
+              <p style="margin:0;font-size:12px;letter-spacing:2px;color:${COLORS.action};text-transform:uppercase;">Seu estilo predominante</p>
+              <p style="margin:4px 0 12px;font-size:26px;color:${COLORS.ink};"><strong>${predominant}</strong></p>
+              <p style="margin:0;font-size:14px;">Seu segundo estilo: <strong style="color:${COLORS.ink};">${secondary}</strong></p>
             </td></tr>
           </table>
           <p style="margin:0 0 24px;font-size:15px;line-height:1.6;">${result}</p>
           <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto 24px;">
-            <tr><td style="background:#937dad;border-radius:6px;">
-              <a href="${link}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">${EMAIL_BUTTON}</a>
+            <tr><td style="background:${COLORS.action};border-radius:6px;">
+              <a href="${link}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:bold;color:${COLORS.white};text-decoration:none;">${EMAIL_BUTTON}</a>
             </td></tr>
           </table>
-          <p style="margin:0 0 8px;font-size:13px;line-height:1.5;">Se o botão não abrir, copie este endereço no navegador:<br><a href="${link}" style="color:#937dad;word-break:break-all;">${link}</a></p>
+          <p style="margin:0 0 8px;font-size:13px;line-height:1.5;">Se o botão não abrir, copie este endereço no navegador:<br><a href="${link}" style="color:${COLORS.action};word-break:break-all;">${link}</a></p>
           <p style="margin:16px 0 0;font-size:13px;line-height:1.5;">O seu diagnóstico em PDF segue em anexo. O link é pessoal e vale por 30 dias.</p>
         </td></tr>
-        <tr><td style="padding:20px 32px;background:#f4f4f6;text-align:center;font-size:12px;color:#475467;">
+        <tr><td style="padding:20px 32px;background:${COLORS.soft};text-align:center;font-size:12px;color:${COLORS.muted};">
           Com carinho, Millena Barreto${privacyHtml}
         </td></tr>
       </table>
