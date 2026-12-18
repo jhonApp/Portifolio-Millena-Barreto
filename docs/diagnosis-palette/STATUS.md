@@ -6,7 +6,7 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 
 | ID | Feature | Wave | Depends on | Spec | Phases | Criteria | Live | Status | Verified at |
 |---|---|---|---|---|---|---|---|---|---|
-| RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | implemented | 2026-12-18 @ 3bd4200 |
+| RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 1219eb1 |
 | RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 0/3 | 0/9 | n/a | spec ready | none |
 | RF-03 | Palette in the PDF | 2 | RF-01 | yes | 0/2 | 0/7 | n/a | spec ready | none |
 | RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 0/3 | 0/6 | n/a | spec ready | none |
@@ -14,11 +14,11 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 ## Criteria
 
 ### RF-01. Single Source of Colors and Theme Tokens
-Run 2026-12-18 at 3bd4200 (implement-feature, rework after cycle 1):
+Run 2026-12-18 at 1219eb1 (verify-feature, cycle 2):
 - ✓ 1 Theme exposes the roles and the plum-gradient token (design-tokens.test.ts)
 - ✓ 2 Site tokens unchanged (design-tokens.test.ts)
 - ✓ 3 No hex outside the single file (design-tokens.test.ts)
-- ✓ 4 Reproductions fail naming the file (rework of cycle 1 findings at 3bd4200)
+- ✓ 4 Reproductions fail naming the file (themeDrift and oldClassOffenders reproductions name role and file)
 - ✓ 5 Pair contrast (palette.test.ts)
 - ✓ 6 CLAUDE.md rule and row (design-tokens.test.ts)
 
