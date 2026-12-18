@@ -22,6 +22,20 @@ function walk(dir: string): string[] {
   return out;
 }
 
+/** Roles whose theme value differs from the palette; each message names the role. */
+function themeDrift(colors: any, palette: Record<string, string>): string[] {
+  const expected: Array<[string, unknown, string]> = [
+    ["action", colors.action?.DEFAULT, palette.action],
+    ["actionHover", colors.action?.hover, palette.actionHover],
+    ...(["decoration", "ink", "muted", "plum", "soft", "blush"] as const).map(
+      (r): [string, unknown, string] => [r, colors[r], palette[r]],
+    ),
+  ];
+  return expected
+    .filter(([, actual, want]) => actual !== want)
+    .map(([role, actual, want]) => `theme role ${role} is ${String(actual)}, palette.js says ${want}`);
+}
+
 describe("design reuse", () => {
   it("theme keeps primary secondary and accent values", () => {
     expect(tailwind.theme.extend.colors.primary).toBe("#10151f");
@@ -30,12 +44,7 @@ describe("design reuse", () => {
   });
 
   it("theme exposes every role with the value of palette.js", () => {
-    const colors = tailwind.theme.extend.colors;
-    expect(colors.action.DEFAULT).toBe(COLORS.action);
-    expect(colors.action.hover).toBe(COLORS.actionHover);
-    for (const role of ["decoration", "ink", "muted", "plum", "soft", "blush"] as const) {
-      expect(colors[role], role).toBe(COLORS[role]);
-    }
+    expect(themeDrift(tailwind.theme.extend.colors, COLORS)).toEqual([]);
   });
 
   it("theme exposes the plum-gradient token", () => {
@@ -82,6 +91,12 @@ function offenders(files: Array<{ file: string; text: string }>): string[] {
   return out;
 }
 
+function oldClassOffenders(files: Array<{ file: string; text: string }>): string[] {
+  return files.flatMap(({ file, text }) =>
+    findOldClasses(text).map((c) => `${file}: old class ${c}, use a palette role (action, ink, muted, plum, soft, blush)`),
+  );
+}
+
 describe("single source of colors", () => {
   it("palette.js is the only diagnosis file with hex", () => {
     const files = listFiles(["lib/diagnostico"])
@@ -98,8 +113,10 @@ describe("single source of colors", () => {
   });
 
   it("theme test fails when a value differs", () => {
-    const changed = { ...COLORS, action: "#000000" };
-    expect(tailwind.theme.extend.colors.action.DEFAULT).not.toBe(changed.action);
+    const msg = themeDrift(tailwind.theme.extend.colors, { ...COLORS, action: "#000000" });
+    expect(msg).toHaveLength(1);
+    expect(msg[0]).toContain("action");
+    expect(msg[0]).toContain("#000000");
   });
 
   it("guard fails on a hex written in a web component", () => {
@@ -120,8 +137,10 @@ describe("single source of colors", () => {
   });
 
   it("guard fails on bg-accent in a diagnosis component", () => {
-    const found = findOldClasses('<div className="bg-accent/10 p-4">');
-    expect(found).toEqual(["bg-accent"]);
+    const msg = oldClassOffenders([{ file: "components/Diagnostico/W.tsx", text: '<div className="bg-accent/10 p-4">' }]);
+    expect(msg).toHaveLength(1);
+    expect(msg[0]).toContain("components/Diagnostico/W.tsx");
+    expect(msg[0]).toContain("bg-accent");
   });
 
   it("CLAUDE.md names the single palette file and the enforcing tests", () => {
