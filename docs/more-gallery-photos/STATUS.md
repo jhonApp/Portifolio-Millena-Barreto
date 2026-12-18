@@ -8,7 +8,7 @@ The IDs RF-01 to RF-03 here are the ones of the more gallery photos PRD. They ar
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Larger Gallery Selection and Delivery | 1 | none | yes | 3/3 | 10/10 | n/a | success | 2026-12-15 @ f54d025 |
 | RF-02 | Larger Gallery on the Result Screen | 2 | RF-01 | yes | 3/3 | 12/12 | n/a | success | 2026-12-15 @ bffc829 |
-| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 0/3 | 0/7 | n/a | spec ready | none |
+| RF-03 | Larger Gallery in the PDF | 2 | RF-01 | yes | 3/3 | 7/7 | n/a | success | 2026-12-18 @ da7d0ec |
 
 ## Criteria
 
@@ -43,4 +43,13 @@ Last run: 2026-12-15, commit bffc829 (verify-feature, cycle 1)
 - Full suites (fresh): 612 unit and 548 integration tests pass; typecheck clean; lint at the 6 known warnings.
 
 ### RF-03. Larger Gallery in the PDF
-Not run yet. 5 criteria and 2 cross-feature criteria in `RF-03-larger-gallery-in-the-pdf/spec.md` Section 7. Open: the size limit of the PDF bucket (see its spec).
+Last run: 2026-12-18, commit da7d0ec (verify-feature, cycle 1)
+- ✓ AC-1. Full selection fills pages 2, 5, 6, 7 and the inspiration page in 9 pages (pdf-gallery-pages.test.ts, pdf-gallery-layout.test.ts; PDF pages viewed)
+- ✓ AC-2. A place or style with no photos draws nothing, no inspiration page (pdf-gallery-pages.test.ts)
+- ✓ AC-3. Heaviest and tallest: at most 9 pages and 5 MB (unit tests; preview 2.32 MB and 1.76 MB, 9 pages)
+- ✓ AC-4. Unreadable photo: PDF produced, row closes up (pdf-gallery-pages.test.ts)
+- ✓ AC-5. No gallery or gallery off: the PDF of before, 8 pages (pdf-gallery-pages.test.ts, pdf-images.test.ts)
+- ✓ Hand-off RF-01 to RF-03: every selected photo embedded, no other (pdf-gallery-pages.test.ts)
+- ✓ Hand-off RF-02 to RF-03: same files per place on the screen contract and in the PDF (pdf-gallery-handoff.test.ts)
+- Full suites (fresh): 625 unit and 549 integration tests pass (version 1 pass of the 4 PDF-related integration files: 46 pass); typecheck clean; lint at the 6 known warnings.
+- The prod-data gate is approved by the owner (gate approval record, run 2, hash matched). The bucket migration `20260101000023_diagnostics_bucket_5mb.sql` is applied to the local Supabase only; applying it to the hosted project must happen before this code is deployed.

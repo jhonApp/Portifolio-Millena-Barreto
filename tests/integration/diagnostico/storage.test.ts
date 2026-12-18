@@ -18,7 +18,7 @@ describe("storage bucket diagnostics", () => {
     const { data, error } = await admin.storage.getBucket(BUCKET);
     expect(error).toBeNull();
     expect(data?.public).toBe(false);
-    expect(data?.file_size_limit).toBe(2097152);
+    expect(data?.file_size_limit).toBe(5242880);
     expect(data?.allowed_mime_types).toEqual(["application/pdf"]);
   });
 
@@ -49,8 +49,8 @@ describe("storage bucket diagnostics", () => {
     expect(error).not.toBeNull();
   });
 
-  it("rejects a file larger than 2 MB", async () => {
-    const big = new Uint8Array(2 * 1024 * 1024 + 1024);
+  it("rejects a file larger than 5 MB", async () => {
+    const big = new Uint8Array(5 * 1024 * 1024 + 1024);
     big.set(pdfBytes);
     const { error } = await admin.storage
       .from(BUCKET)

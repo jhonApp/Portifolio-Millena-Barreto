@@ -18,7 +18,12 @@ export class PdfRenderError extends Error {
 function chooseGallery(content: DiagnosisContent, attemptId: string | undefined, enabled: boolean | undefined): GallerySelection | null {
   if (!attemptId || enabled === false) return null;
   try {
-    return selectGallery({ attemptId, predominant: content.predominant.style, secondary: content.secondary.style });
+    return selectGallery({
+      attemptId,
+      predominant: content.predominant.style,
+      secondary: content.secondary.style,
+      percentages: content.percentages,
+    });
   } catch {
     console.warn("pdf gallery: selection failed, rendering without the gallery");
     return null;
