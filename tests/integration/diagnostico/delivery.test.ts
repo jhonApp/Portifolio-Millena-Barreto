@@ -6,9 +6,10 @@ import { loadResultByToken } from "@/lib/diagnostico/result-page";
 import { findResultToken, mintResultToken } from "@/lib/diagnostico/result-token";
 import { createTestOrder } from "@/lib/diagnostico/test-order";
 import { adminClient, createApprovedOrder, createTestAttemptWithAnswers, recordingEmailProvider } from "./helpers";
+import { RENDER_TEST_TIMEOUT_MS } from "../../setup/timeouts";
 
 // Generating and delivering several PDFs takes more than the default 30 s in a slow whole-suite run.
-vi.setConfig({ testTimeout: 120000 });
+vi.setConfig({ testTimeout: RENDER_TEST_TIMEOUT_MS });
 
 const db = adminClient();
 const customerIds: string[] = [];
