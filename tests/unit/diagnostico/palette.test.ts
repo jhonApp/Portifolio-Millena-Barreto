@@ -119,5 +119,7 @@ describe("palette guard helper", () => {
     expect(findOldClasses('className="diag-input"')).toEqual([]);
     expect(findOldClasses('className="btn btn-accent"')).toEqual(["btn-accent"]);
     expect(findOldClasses('className="text-action bg-plum"')).toEqual([]);
+    expect(findOldClasses('className="accent-accent"')).toEqual(["accent-accent"]);
+    expect(findOldClasses('className="accent-action"')).toEqual([]);
   });
 });
