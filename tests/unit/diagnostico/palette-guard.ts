@@ -26,6 +26,7 @@ export const OLD_CLASSES = [
   "ring-accent",
   "ring-primary",
   "btn-accent",
+  "accent-accent",
 ] as const;
 
 const SOURCE_FILE = /\.(ts|tsx|js|jsx|css)$/;
