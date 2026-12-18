@@ -65,6 +65,26 @@ database of the container `supabase_db_Portifolio-Millena-Barreto` (port 54322).
 - The site design tokens (Bebas Neue headings, Inter body, existing Tailwind theme) are reused. Do not add fonts or colors.
 - Use only the Vitest `vmThreads` pool (see the comments in `vitest.config.mts`).
 
+### What enforces each rule
+
+A rule that only a sentence enforces gets broken without anything failing. When a rule is broken a second
+time, move it up this table (a check) instead of writing it again. Drop a row when the mistake can no
+longer happen.
+
+| Rule | Enforced by |
+|---|---|
+| No payment simulation in production code paths | `tests/unit/diagnostico/payment-simulation.test.ts` |
+| No hard-coded keys, provider URLs or secrets | `tests/unit/diagnostico/no-hardcoded-secrets.test.ts` |
+| The public question set carries no style, weight or file name | `tests/integration/diagnostico/duel-public-set.test.ts` (integration: not run in CI) |
+| Site design tokens reused, no new fonts or colors | `tests/unit/diagnostico/design-tokens.test.ts` |
+| Only the Vitest `vmThreads` pool | `tests/unit/diagnostico/vitest-pool.test.ts` (the three configs) |
+| No new lint warning (ceiling 6) | `npm run lint` (`--max-warnings 6`), run by CI |
+| Tables have RLS and no policy for `anon` or `authenticated` | `tests/integration/diagnostico/rls.test.ts` (integration: not run in CI) |
+| An integration test does not bring its own timeout above 30 s: it imports `RENDER_TEST_TIMEOUT_MS` from `tests/setup/timeouts.ts` | `tests/unit/diagnostico/integration-timeouts.test.ts` |
+| The integration suite passes with questionnaire version 1 and with version 2 | `npm run test:integration:both` (a command, not a gate: someone has to run it) |
+| Do not run integration tests while another session runs them (shared `postgres` database) | text only: no lock exists yet, and a timeout or a retry cannot tell two runs apart. Open item |
+| Check that the dev server port is free right before starting it | text only: `scripts/init-env.mjs` reserves the port at session start, and a second check at start time is a judgment of the moment |
+
 ## Spec-driven flow
 
 PRD (`prd-writer`) -> spec and plan (`spec-writer`) -> `implement-feature` -> `verify-feature`.
