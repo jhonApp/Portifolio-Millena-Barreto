@@ -14,6 +14,7 @@ this file only adds what is specific to the project.
 | Lint | `npm run lint` (6 known warnings: 4 `jsx-a11y/alt-text` from react-pdf `<Image>` and 2 `exhaustive-deps` in `Checkout.tsx`; the script fails above 6, so a new warning blocks. Lower `--max-warnings` in `package.json` when one is fixed) |
 | Unit tests (about 70 s, no database) | `npm test` |
 | Integration tests (need the local Supabase) | `npm run test:integration` |
+| Integration tests under both questionnaire versions | `npm run test:integration:both` (extra arguments go to Vitest) |
 | Live tests (real provider calls) | `npm run test:live`. **Never run without the owner's approval.** |
 | Fast gates, same as the Stop hook | `npm run gates` (`GATES_FULL=1` runs every unit test) |
 | Dev server | `npm run dev` (port from `APP_PORT` in `.env.local`) |
@@ -46,8 +47,8 @@ database of the container `supabase_db_Portifolio-Millena-Barreto` (port 54322).
 - **`supabase db push`, and anything else that targets a non-local database, is the `prod-data` gate:**
   never run it without the owner's own words (see "Human gates" below).
 - **Two questionnaire versions:** the integration suite must pass with version 1 and with version 2
-  published. Run both (`makeVersionOneLive` in `tests/integration/diagnostico/helpers.ts` restores
-  version 2) whenever no other session is running tests.
+  published. `npm run test:integration:both` runs both and puts the published version back, also when a
+  run fails; it refuses a database that is not local. Run it whenever no other session is running tests.
 - **Integration tests and browser runs use the shared `postgres` database.** They delete only what they
   create, but `tests/setup/clean-detached-orders.ts` removes every order without an attempt. Do not run
   them while another session is running them. If unsure, ask.
