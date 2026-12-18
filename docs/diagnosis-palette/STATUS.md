@@ -8,7 +8,7 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 1219eb1 |
 | RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 0/3 | 0/9 | n/a | spec ready | none |
-| RF-03 | Palette in the PDF | 2 | RF-01 | yes | 2/2 | 7/7 | n/a | implemented | 2026-12-18 @ e62ccdc |
+| RF-03 | Palette in the PDF | 2 | RF-01 | yes | 2/2 | 7/7 | n/a | success | 2026-12-18 @ 4a5c16a |
 | RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 0/3 | 0/6 | n/a | spec ready | none |
 
 ## Criteria
@@ -26,7 +26,7 @@ Run 2026-12-18 at 1219eb1 (verify-feature, cycle 2):
 Not run yet.
 
 ### RF-03. Palette in the PDF
-Run 2026-12-18 at e62ccdc (implement-feature):
+Run 2026-12-18 at 4a5c16a (verify-feature, cycle 1):
 - ✓ 1 Cover background is plum, no old value drawn (palette-pdf.test.ts)
 - ✓ 2 Text colors follow the roles (palette-pdf.test.ts)
 - ✓ 3 Page count and photos unchanged (palette-pdf.test.ts, pdf-gallery-pages.test.ts)
