@@ -116,7 +116,7 @@ describe("the colors of a rendered PDF", { timeout: 60_000 }, () => {
   it("every drawn color is a role of the palette and none is an old value", async () => {
     const pages = await drawnColors(await fullPdf());
     const all = new Set(pages.flatMap((p) => [...p.fills.map((f) => f.color), ...p.strokes, ...p.texts]));
-    const strangers = [...all].filter((c) => !ROLE_BY_HEX.has(c) && c !== "#000000");
+    const strangers = Array.from(all).filter((c) => !ROLE_BY_HEX.has(c) && c !== "#000000");
     expect(strangers, "colors drawn that are not roles of palette.js").toEqual([]);
     for (const old of OLD_VALUES) expect(all.has(old), `old value ${old} is drawn`).toBe(false);
     const roles = (page: PageColors) => new Set([...page.fills.map((f) => f.color), ...page.texts].map((c) => ROLE_BY_HEX.get(c)));
@@ -151,9 +151,9 @@ describe("the colors of a rendered PDF", { timeout: 60_000 }, () => {
   it("every text and background pair is declared in the palette and reaches its minimum", async () => {
     const pages = await drawnColors(await fullPdf());
     const bad: string[] = [];
-    for (const [index, page] of pages.entries()) {
+    for (const [index, page] of Array.from(pages.entries())) {
       const bg = ROLE_BY_HEX.get(page.fills[0].color)!;
-      for (const hex of new Set(page.texts)) {
+      for (const hex of Array.from(new Set(page.texts))) {
         const fg = ROLE_BY_HEX.get(hex)!;
         if (fg === bg) continue;
         // Declared on any surface: the ratio of a pair does not depend on where it is drawn.

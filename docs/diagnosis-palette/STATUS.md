@@ -8,7 +8,7 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 1219eb1 |
 | RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 0/3 | 0/9 | n/a | spec ready | none |
-| RF-03 | Palette in the PDF | 2 | RF-01 | yes | 1/2 | 0/7 | n/a | in progress | none |
+| RF-03 | Palette in the PDF | 2 | RF-01 | yes | 2/2 | 0/7 | n/a | in progress | none |
 | RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 0/3 | 0/6 | n/a | spec ready | none |
 
 ## Criteria
