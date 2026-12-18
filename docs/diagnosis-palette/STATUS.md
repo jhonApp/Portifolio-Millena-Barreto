@@ -8,8 +8,8 @@ The IDs RF-01 to RF-04 here are the ones of the diagnosis palette PRD. They are 
 |---|---|---|---|---|---|---|---|---|---|
 | RF-01 | Single Source of Colors and Theme Tokens | 1 | none | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 1219eb1 |
 | RF-02 | Palette on the Web Screens | 2 | RF-01 | yes | 3/3 | 9/9 | n/a | implemented | 2026-12-18 @ 359042b |
-| RF-03 | Palette in the PDF | 2 | RF-01 | yes | 0/2 | 0/7 | n/a | spec ready | none |
-| RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 0/3 | 0/6 | n/a | spec ready | none |
+| RF-03 | Palette in the PDF | 2 | RF-01 | yes | 2/2 | 7/7 | n/a | success | 2026-12-18 @ 4a5c16a |
+| RF-04 | Palette in the E-mails | 2 | RF-01 | yes | 3/3 | 6/6 | n/a | success | 2026-12-18 @ 4ded470 |
 
 ## Criteria
 
@@ -35,10 +35,23 @@ Run 2026-12-18 at 359042b (implement-feature):
 - ✓ X2 Palette values reach the screens (browser computed styles)
 
 ### RF-03. Palette in the PDF
-Not run yet.
+Run 2026-12-18 at 4a5c16a (verify-feature, cycle 1):
+- ✓ 1 Cover background is plum, no old value drawn (palette-pdf.test.ts)
+- ✓ 2 Text colors follow the roles (palette-pdf.test.ts)
+- ✓ 3 Page count and photos unchanged (palette-pdf.test.ts, pdf-gallery-pages.test.ts)
+- ✓ 4 Heaviest combination within 5 MB (pdf-gallery-pages.test.ts)
+- ✓ 5 No stored PDF regenerated (palette-pdf.test.ts)
+- ✓ 6 Changed palette value reaches the PDF (palette-pdf.test.ts, hand-off)
+- ✓ 7 Every drawn color is a palette role (palette-pdf.test.ts, hand-off)
 
 ### RF-04. Palette in the E-mails
-Not run yet.
+Run 2026-12-18 at 4ded470 (verify-feature):
+- ✓ 1 Diagnosis e-mail roles, no old values (diagnosis-email.test.ts "uses the palette roles"; palette-email.test.ts)
+- ✓ 2 Deletion e-mails roles, no old values (deletion-email.test.ts; palette-email.test.ts)
+- ✓ 3 Subject, text and masked html unchanged (palette-email.test.ts golden comparison)
+- ✓ 4 Only inline flat colors (palette-email.test.ts)
+- ✓ 5 Hand-off: changed palette value reaches the e-mails (palette-email.test.ts)
+- ✓ 6 Hand-off: every e-mail color is a role of COLORS (palette-email.test.ts)
 
 ## Notes
 - Criteria counts: the per-feature criteria of PRD Section 9 plus the cross-feature ones where the feature is the consumer (RF-02: 7 + 2, RF-03: 5 + 2, RF-04: 4 + 2; RF-01 is the provider: 6).

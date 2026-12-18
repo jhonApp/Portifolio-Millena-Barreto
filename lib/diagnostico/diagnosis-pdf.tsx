@@ -6,13 +6,13 @@ import { STYLES, STYLE_LABELS, type Style } from "./constants";
 import { GALLERY_ROWS, layoutRow, type GalleryRowSpec } from "./pdf-gallery-layout";
 import { loadGalleryPhotos, type LoadedPhoto } from "./pdf-gallery-photos";
 import type { GallerySelection } from "./pdf-gallery-selection";
+import { COLORS } from "./palette";
 import { PDF_IMAGE_FILES } from "./pdf-image-files";
 import type { DiagnosisContent } from "./schemas/diagnosis-content";
 
-// The PDF of the diagnosis: A4, eight parts in the order of the PRD (RF-07), with the colors and
-// fonts of the site (tokens #10151f, #475467, #937dad; Bebas Neue for headings, Inter for text).
-
-export const PDF_COLORS = { primary: "#10151f", secondary: "#475467", accent: "#937dad", white: "#ffffff" } as const;
+// The PDF of the diagnosis: A4, eight parts in the order of the PRD (RF-07), with the colors of the
+// diagnosis palette (lib/diagnostico/palette.js, flat colors only) and the fonts of the site
+// (Bebas Neue for headings, Inter for text). Small text on plum is blush or white, never action.
 
 // Titles of the parts. The tests look for them in this order.
 export const PART_TITLES = {
@@ -75,29 +75,30 @@ export function registerPdfFonts(): void {
 }
 
 const styles = StyleSheet.create({
-  page: { backgroundColor: PDF_COLORS.white, padding: 56, fontFamily: "Inter", fontSize: 13.5, color: PDF_COLORS.secondary, lineHeight: 1.7 },
-  coverPage: { backgroundColor: PDF_COLORS.primary, color: PDF_COLORS.white },
+  page: { backgroundColor: COLORS.white, padding: 56, fontFamily: "Inter", fontSize: 13.5, color: COLORS.muted, lineHeight: 1.7 },
+  coverPage: { backgroundColor: COLORS.plum, color: COLORS.white },
   // The padding sits on an inner view, so the full-page photo is measured against the whole page.
   cover: { height: 841, padding: 56, justifyContent: "space-between" },
-  kicker: { fontFamily: "Inter", fontWeight: 600, fontSize: 10, letterSpacing: 3, color: PDF_COLORS.accent, textTransform: "uppercase" },
-  coverTitle: { fontFamily: "Bebas Neue", fontSize: 54, lineHeight: 1.05, color: PDF_COLORS.white },
+  kicker: { fontFamily: "Inter", fontWeight: 600, fontSize: 10, letterSpacing: 3, color: COLORS.action, textTransform: "uppercase" },
+  kickerOnPlum: { fontFamily: "Inter", fontWeight: 600, fontSize: 10, letterSpacing: 3, color: COLORS.blush, textTransform: "uppercase" },
+  coverTitle: { fontFamily: "Bebas Neue", fontSize: 54, lineHeight: 1.05, color: COLORS.white },
   // The name is set in Inter: the heading font maps some capitals wrongly in the text layer (search and copy).
-  coverName: { fontFamily: "Inter", fontWeight: 600, fontSize: 24, letterSpacing: 1, color: PDF_COLORS.accent, marginTop: 14 },
-  coverNote: { fontSize: 11, color: PDF_COLORS.white },
-  heading: { fontFamily: "Bebas Neue", fontSize: 38, lineHeight: 1.05, color: PDF_COLORS.primary, marginBottom: 6 },
-  styleName: { fontFamily: "Bebas Neue", fontSize: 64, lineHeight: 1, color: PDF_COLORS.accent },
-  percent: { fontFamily: "Bebas Neue", fontSize: 28, color: PDF_COLORS.primary, marginBottom: 18 },
-  rule: { height: 2, width: 48, backgroundColor: PDF_COLORS.accent, marginVertical: 14 },
+  coverName: { fontFamily: "Inter", fontWeight: 600, fontSize: 24, letterSpacing: 1, color: COLORS.blush, marginTop: 14 },
+  coverNote: { fontSize: 11, color: COLORS.white },
+  heading: { fontFamily: "Bebas Neue", fontSize: 38, lineHeight: 1.05, color: COLORS.ink, marginBottom: 6 },
+  styleName: { fontFamily: "Bebas Neue", fontSize: 64, lineHeight: 1, color: COLORS.action },
+  percent: { fontFamily: "Bebas Neue", fontSize: 28, color: COLORS.ink, marginBottom: 18 },
+  rule: { height: 2, width: 48, backgroundColor: COLORS.action, marginVertical: 14 },
   paragraph: { marginBottom: 12 },
   styleRow: { flexDirection: "row", alignItems: "flex-start" },
   coverLayer: { position: "absolute", top: 0, left: 0, width: 595.28, height: 841 },
   coverImage: { width: 595.28, height: 841, objectFit: "cover" },
-  coverShade: { position: "absolute", top: 0, left: 0, width: 595.28, height: 841, backgroundColor: PDF_COLORS.primary, opacity: 0.78 },
+  coverShade: { position: "absolute", top: 0, left: 0, width: 595.28, height: 841, backgroundColor: COLORS.plum, opacity: 0.78 },
   thumbRow: { flexDirection: "row", marginTop: 20, marginBottom: 6 },
   thumb: { width: 130, marginRight: 24 },
   thumbImage: { width: 130, height: 200, objectFit: "cover", borderRadius: 4 },
-  thumbCaption: { fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: PDF_COLORS.accent, fontWeight: 600, marginTop: 6 },
-  thumbName: { fontFamily: "Bebas Neue", fontSize: 22, color: PDF_COLORS.primary, lineHeight: 1.1 },
+  thumbCaption: { fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: COLORS.action, fontWeight: 600, marginTop: 6 },
+  thumbName: { fontFamily: "Bebas Neue", fontSize: 22, color: COLORS.ink, lineHeight: 1.1 },
   galleryRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center", marginTop: 18 },
   galleryPhoto: { borderRadius: 4 },
   inspirationLine: { flexDirection: "row", justifyContent: "center", marginTop: 18 },
@@ -106,26 +107,27 @@ const styles = StyleSheet.create({
   inspirationName: { textAlign: "center", marginBottom: 6 },
   styleImage: { width: 190, height: 330, objectFit: "cover", borderRadius: 4, marginRight: 22 },
   styleText: { flex: 1 },
-  strong: { fontWeight: 600, color: PDF_COLORS.primary },
+  strong: { fontWeight: 600, color: COLORS.ink },
   barRow: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  barLabel: { width: 135, fontWeight: 600, color: PDF_COLORS.primary },
-  barTrack: { flex: 1, height: 12, backgroundColor: "#e5e7eb", borderRadius: 6 },
-  barValue: { width: 40, textAlign: "right", fontWeight: 600, color: PDF_COLORS.primary },
+  barLabel: { width: 135, fontWeight: 600, color: COLORS.ink },
+  barTrack: { flex: 1, height: 12, backgroundColor: COLORS.soft, borderRadius: 6 },
+  barValue: { width: 40, textAlign: "right", fontWeight: 600, color: COLORS.ink },
   item: { flexDirection: "row", marginBottom: 12 },
-  bullet: { width: 18, color: PDF_COLORS.accent, fontWeight: 600 },
+  bullet: { width: 18, color: COLORS.action, fontWeight: 600 },
+  ctaBullet: { width: 18, color: COLORS.blush, fontWeight: 600 },
   itemText: { flex: 1 },
-  subheading: { fontFamily: "Bebas Neue", fontSize: 24, color: PDF_COLORS.primary, marginTop: 14, marginBottom: 4 },
-  closing: { backgroundColor: PDF_COLORS.primary, padding: 56, justifyContent: "center", alignItems: "center", color: PDF_COLORS.white },
-  wordmark: { fontFamily: "Bebas Neue", fontSize: 44, letterSpacing: 8, color: PDF_COLORS.white, marginTop: 10 },
-  cta: { alignSelf: "stretch", borderWidth: 1.5, borderColor: PDF_COLORS.accent, borderRadius: 8, padding: 28, marginBottom: 56 },
-  ctaTitle: { fontFamily: "Bebas Neue", fontSize: 34, lineHeight: 1.1, color: PDF_COLORS.white },
-  ctaIntro: { fontSize: 12, color: PDF_COLORS.white, marginTop: 8, marginBottom: 12 },
+  subheading: { fontFamily: "Bebas Neue", fontSize: 24, color: COLORS.ink, marginTop: 14, marginBottom: 4 },
+  closing: { backgroundColor: COLORS.plum, padding: 56, justifyContent: "center", alignItems: "center", color: COLORS.white },
+  wordmark: { fontFamily: "Bebas Neue", fontSize: 44, letterSpacing: 8, color: COLORS.white, marginTop: 10 },
+  cta: { alignSelf: "stretch", borderWidth: 1.5, borderColor: COLORS.decoration, borderRadius: 8, padding: 28, marginBottom: 56 },
+  ctaTitle: { fontFamily: "Bebas Neue", fontSize: 34, lineHeight: 1.1, color: COLORS.white },
+  ctaIntro: { fontSize: 12, color: COLORS.white, marginTop: 8, marginBottom: 12 },
   ctaItem: { flexDirection: "row", marginBottom: 6 },
-  ctaItemText: { flex: 1, fontSize: 12.5, color: PDF_COLORS.white },
-  ctaButton: { backgroundColor: PDF_COLORS.accent, borderRadius: 6, paddingVertical: 11, paddingHorizontal: 16, marginTop: 16, textAlign: "center", textDecoration: "none" },
-  ctaButtonOutline: { borderWidth: 1, borderColor: PDF_COLORS.white, borderRadius: 6, paddingVertical: 11, paddingHorizontal: 16, marginTop: 10, textAlign: "center", textDecoration: "none" },
-  ctaButtonText: { fontFamily: "Inter", fontWeight: 600, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: PDF_COLORS.white, textAlign: "center" },
-  closingNote: { fontSize: 11, color: PDF_COLORS.accent, marginTop: 24, textAlign: "center" },
+  ctaItemText: { flex: 1, fontSize: 12.5, color: COLORS.white },
+  ctaButton: { backgroundColor: COLORS.action, borderRadius: 6, paddingVertical: 11, paddingHorizontal: 16, marginTop: 16, textAlign: "center", textDecoration: "none" },
+  ctaButtonOutline: { borderWidth: 1, borderColor: COLORS.white, borderRadius: 6, paddingVertical: 11, paddingHorizontal: 16, marginTop: 10, textAlign: "center", textDecoration: "none" },
+  ctaButtonText: { fontFamily: "Inter", fontWeight: 600, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: COLORS.white, textAlign: "center" },
+  closingNote: { fontSize: 11, color: COLORS.blush, marginTop: 24, textAlign: "center" },
 });
 
 type BlockWithParagraphs = { paragraphs: string[] };
@@ -253,12 +255,12 @@ export function DiagnosisDocument({
         {coverImage ? (
           <View style={styles.coverLayer}>
             <Image src={imageSource(coverImage)} style={styles.coverImage} />
-            {/* The dark layer keeps the white and lilac text legible over the photo. */}
+            {/* The dark layer keeps the white and blush text legible over the photo. */}
             <View style={styles.coverShade} />
           </View>
         ) : null}
         <View style={styles.cover}>
-          <Text style={styles.kicker}>Millena Barreto · Consultoria de imagem</Text>
+          <Text style={styles.kickerOnPlum}>Millena Barreto · Consultoria de imagem</Text>
           <View>
             <Text style={styles.coverTitle}>Diagnóstico de Estilo Pessoal</Text>
             <Text style={styles.coverName}>{customerName}</Text>
@@ -308,7 +310,7 @@ export function DiagnosisDocument({
                     height: 12,
                     borderRadius: 6,
                     width: `${content.percentages[style]}%`,
-                    backgroundColor: style === content.predominant.style ? PDF_COLORS.accent : PDF_COLORS.secondary,
+                    backgroundColor: style === content.predominant.style ? COLORS.action : COLORS.muted,
                   }}
                 />
               </View>
@@ -377,7 +379,7 @@ export function DiagnosisDocument({
           <Text style={styles.ctaIntro}>{CONSULTANCY_CTA.intro}</Text>
           {CONSULTANCY_CTA.benefits.map((benefit) => (
             <View key={benefit} style={styles.ctaItem} wrap={false}>
-              <Text style={styles.bullet}>•</Text>
+              <Text style={styles.ctaBullet}>•</Text>
               <Text style={styles.ctaItemText}>{benefit}</Text>
             </View>
           ))}
@@ -390,7 +392,7 @@ export function DiagnosisDocument({
             </Text>
           </Link>
         </View>
-        <Text style={styles.kicker}>{PART_TITLES.closing}</Text>
+        <Text style={styles.kickerOnPlum}>{PART_TITLES.closing}</Text>
         <Text style={styles.wordmark}>Millena Barreto</Text>
         <Text style={styles.closingNote}>Consultoria de imagem e estilo pessoal</Text>
       </Page>
