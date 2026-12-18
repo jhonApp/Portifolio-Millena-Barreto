@@ -50,8 +50,9 @@ database of the container `supabase_db_Portifolio-Millena-Barreto` (port 54322).
   published. `npm run test:integration:both` runs both and puts the published version back, also when a
   run fails; it refuses a database that is not local. Run it whenever no other session is running tests.
 - **Integration tests and browser runs use the shared `postgres` database.** They delete only what they
-  create, but `tests/setup/clean-detached-orders.ts` removes every order without an attempt. Do not run
-  them while another session is running them. If unsure, ask.
+  create, but `tests/setup/clean-detached-orders.ts` removes every order without an attempt. A second
+  integration run is refused while one is running (`tests/setup/integration-lock.ts`; the message names the
+  holder). Browser runs have no lock: do not start one while another session is running tests. If unsure, ask.
 - Tables have RLS on and no policy for `anon` or `authenticated`: the browser never reads or writes
   them. Keep it that way (tests in `tests/integration/diagnostico/rls.test.ts`).
 
@@ -82,7 +83,7 @@ longer happen.
 | Tables have RLS and no policy for `anon` or `authenticated` | `tests/integration/diagnostico/rls.test.ts` (integration: not run in CI) |
 | An integration test does not bring its own timeout above 30 s: it imports `RENDER_TEST_TIMEOUT_MS` from `tests/setup/timeouts.ts` | `tests/unit/diagnostico/integration-timeouts.test.ts` |
 | The integration suite passes with questionnaire version 1 and with version 2 | `npm run test:integration:both` (a command, not a gate: someone has to run it) |
-| Do not run integration tests while another session runs them (shared `postgres` database) | text only: no lock exists yet, and a timeout or a retry cannot tell two runs apart. Open item |
+| Do not run integration tests while another session runs them (shared `postgres` database) | `tests/setup/integration-lock.ts` (a lock file in the OS temp folder; the second run stops and names the first), tested by `tests/unit/diagnostico/integration-lock.test.ts`. Browser runs on the same database are not covered: text only, because they do not go through Vitest |
 | Check that the dev server port is free right before starting it | text only: `scripts/init-env.mjs` reserves the port at session start, and a second check at start time is a judgment of the moment |
 
 ## Spec-driven flow

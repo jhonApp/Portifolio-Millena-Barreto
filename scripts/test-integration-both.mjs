@@ -8,6 +8,7 @@
 import { spawn } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import nextEnv from "@next/env";
+import { acquireLock, LockHeldError, lockPathFor, OWNER_ENV } from "./integration-lock.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 
@@ -36,6 +37,19 @@ if (!LOCAL_HOSTS.has(host)) {
 
 const db = createClient(url, key, { auth: { persistSession: false } });
 
+// Held for both runs and for the version switches between them. The Vitest children see it through OWNER_ENV.
+let lock;
+try {
+  lock = acquireLock({ path: lockPathFor(url) });
+} catch (error) {
+  if (error instanceof LockHeldError) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  throw error;
+}
+process.on("exit", lock.release);
+
 async function publishedVersion() {
   const { data, error } = await db.from("questionnaire_versions").select("version").eq("status", "published").maybeSingle();
   if (error) throw new Error(`reading the published version: ${error.message}`);
@@ -57,7 +71,7 @@ function runVitest(extraArgs) {
     child = spawn(
       process.execPath,
       ["node_modules/vitest/vitest.mjs", "run", "--config", "vitest.integration.config.mts", ...extraArgs],
-      { stdio: "inherit" },
+      { stdio: "inherit", env: { ...process.env, [OWNER_ENV]: String(process.pid) } },
     );
     child.on("exit", (code) => {
       child = null;
