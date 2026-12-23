@@ -48,7 +48,7 @@
   }
   .diag-input,
   .diag-textarea {
-    @apply w-full outline-none border border-muted focus:border-action rounded-lg placeholder:text-muted;
+    @apply w-full outline-none border border-muted focus:border-action rounded-lg text-ink placeholder:text-muted;
   }
   .diag-input {
     @apply h-12 px-[14px];

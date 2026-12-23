@@ -74,12 +74,6 @@ describe("design reuse", () => {
 });
 
 const PALETTE_FILES = ["lib/diagnostico/palette.js", "lib/diagnostico/palette.d.ts"];
-// Owned by RF-03 and RF-04: they get their own guard tests (palette-pdf, palette-email) when migrated.
-const PENDING_MIGRATION = [
-  "lib/diagnostico/diagnosis-pdf.tsx",
-  "lib/diagnostico/diagnosis-email.ts",
-  "lib/diagnostico/deletion-email.ts",
-];
 
 /** Failure message of a guard: names the file and what to use instead. */
 function offenders(files: Array<{ file: string; text: string }>): string[] {
@@ -100,7 +94,7 @@ function oldClassOffenders(files: Array<{ file: string; text: string }>): string
 describe("single source of colors", () => {
   it("palette.js is the only diagnosis file with hex", () => {
     const files = listFiles(["lib/diagnostico"])
-      .filter((f) => !PALETTE_FILES.includes(f) && !PENDING_MIGRATION.includes(f))
+      .filter((f) => !PALETTE_FILES.includes(f))
       .map((file) => ({ file, text: readFileSync(path.join(root, file), "utf8") }));
     expect(offenders(files)).toEqual([]);
   });
